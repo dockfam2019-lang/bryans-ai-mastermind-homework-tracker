@@ -5,6 +5,7 @@ import { addDays, DAY_SHORT, formatHM, startOfWeek, toLocalDate } from '../../do
 import { itemStatus } from '../../domain/status'
 import { rankByHardness } from '../../domain/difficulty'
 import { learnWindows } from '../../domain/energy'
+import { hoursMinutes, MIN_NIGHTS_EACH, sleepPattern } from '../../domain/health'
 import { weeklyReview } from '../../domain/hobbies'
 import { withTone } from '../../domain/tone'
 import { loadByDay, peakDay } from '../../domain/load'
@@ -13,6 +14,7 @@ import { capacityFor, DEFAULT_STUDY_MINUTES } from '../../domain/scheduler'
 import { burnoutHint, moodTrend, WELLBEING_NOTE } from '../../domain/wellbeing'
 import { showToast } from '../../ui/toast'
 import { PulseChart } from '../today/PulseChart'
+import { AcademyTab } from './AcademyTab'
 import { GameTab } from './GameTab'
 import { downloadBlob, renderRecapPng } from './recapImage'
 import { useInsightsData, type InsightsData } from './useInsightsData'
@@ -33,8 +35,9 @@ export function InsightsPage({ tab }: { tab: string }) {
       <nav className="tabs" aria-label="Insights sections">
         <a href="#/insights" aria-current={tab === '' ? 'page' : undefined}>Overview</a>
         {showGame && <a href="#/insights/game" aria-current={tab === 'game' ? 'page' : undefined}>Game</a>}
+        <a href="#/insights/academy" aria-current={tab === 'academy' ? 'page' : undefined}>Academy</a>
       </nav>
-      {tab === 'game' && showGame ? <GameTab game={d.game} /> : <Overview d={d} />}
+      {tab === 'academy' ? <AcademyTab /> : tab === 'game' && showGame ? <GameTab game={d.game} /> : <Overview d={d} />}
     </>
   )
 }
@@ -44,14 +47,15 @@ function Overview({ d }: { d: InsightsData }) {
   const open = d.assignments.filter((a) => a.status !== 'done')
   const load30 = loadByDay(d.assignments, d.today, 30)
   const load56 = loadByDay(d.assignments, startOfWeek(d.today, d.settings.weekStart), 42)
-  const days = balanceByDay(d.focusSessions, d.logs, d.today)
+  const days = balanceByDay(d.focusSessions, d.logs, d.today, 7, { gym: d.gym, sleep: d.sleep })
   const dueSoon = open.filter((a) => a.dueDate <= addDays(d.today, 3)).length
   const nudge = balanceNudge(days, dueSoon)
   const hint = burnoutHint({ moods: d.moods, load: load30, capacity: (x) => capacityFor(x, perDay), recent: days, today: d.today })
   const weekStart = startOfWeek(d.today, d.settings.weekStart)
   const doneThisWeek = d.assignments.filter((a) => a.completedAt && toLocalDate(new Date(a.completedAt)) >= weekStart).length
   const focusThisWeek = d.focusSessions.filter((f) => f.localDate >= weekStart).reduce((s, f) => s + f.minutes, 0)
-  const maxDay = Math.max(60, ...days.map((x) => x.schoolMin + x.hobbyMin))
+  const maxDay = Math.max(60, ...days.map((x) => x.schoolMin + x.hobbyMin + (x.gymMin ?? 0)))
+  const anySleep = days.some((x) => x.sleepMin)
 
   async function recap() {
     const blob = await renderRecapPng(semesterRecap(d.game, d.hobbies))
@@ -86,25 +90,34 @@ function Overview({ d }: { d: InsightsData }) {
         <p className="sub">Brighter gold means more work compared with the time you set aside. Bright days are the ones to start early for.</p>
       </section>
 
-      <section className="tile span-6" aria-label="School and hobby balance">
+      <section className="tile span-6" aria-label="Balance of school, hobbies, gym and sleep">
         <h2>Balance, last 7 days</h2>
-        <div className="stackbars" role="img" aria-label="School and hobby minutes for each of the last 7 days">
-          {days.map((x) => (
-            <div key={x.date} className="stackbar" title={`${x.date}: school ${hm(x.schoolMin)}, hobbies ${hm(x.hobbyMin)}`}>
-              <span className="barval">{x.schoolMin + x.hobbyMin > 0 ? hm(x.schoolMin + x.hobbyMin) : ''}</span>
-              <div className="stack">
-                <i className="h" style={{ height: `${(x.hobbyMin / maxDay) * 100}%` }} />
-                <i className="s" style={{ height: `${(x.schoolMin / maxDay) * 100}%` }} />
+        <div className="stackbars" role="img" aria-label="School, hobby and gym minutes for each of the last 7 days, with hours of sleep below">
+          {days.map((x) => {
+            const total = x.schoolMin + x.hobbyMin + (x.gymMin ?? 0)
+            return (
+              <div key={x.date} className="stackbar" title={`${x.date}: school ${hm(x.schoolMin)}, hobbies ${hm(x.hobbyMin)}, gym ${hm(x.gymMin ?? 0)}${x.sleepMin ? `, slept ${hoursMinutes(x.sleepMin)}` : ''}`}>
+                <span className="barval">{total > 0 ? hm(total) : ''}</span>
+                <div className="stack">
+                  <i className="g" style={{ height: `${((x.gymMin ?? 0) / maxDay) * 100}%` }} />
+                  <i className="h" style={{ height: `${(x.hobbyMin / maxDay) * 100}%` }} />
+                  <i className="s" style={{ height: `${(x.schoolMin / maxDay) * 100}%` }} />
+                </div>
+                <span className="mono">{DAY_SHORT[new Date(x.date + 'T00:00:00').getDay()][0]}</span>
+                {anySleep && <span className="sleepval">{x.sleepMin ? hoursMinutes(x.sleepMin) : '·'}</span>}
               </div>
-              <span className="mono">{DAY_SHORT[new Date(x.date + 'T00:00:00').getDay()][0]}</span>
-            </div>
-          ))}
+            )
+          })}
         </div>
-        <p className="sub"><i className="dot" style={{ background: 'var(--accent-2)' }} />School {hm(days.reduce((s, x) => s + x.schoolMin, 0))} · <i className="dot" style={{ background: 'var(--accent)' }} />Hobbies {hm(days.reduce((s, x) => s + x.hobbyMin, 0))}</p>
+        <p className="sub">
+          <i className="dot" style={{ background: 'var(--accent-2)' }} />School {hm(days.reduce((s, x) => s + x.schoolMin, 0))} · <i className="dot" style={{ background: 'var(--accent)' }} />Hobbies {hm(days.reduce((s, x) => s + x.hobbyMin, 0))} · <i className="dot" style={{ background: 'var(--accent-3)' }} />Gym {hm(days.reduce((s, x) => s + (x.gymMin ?? 0), 0))}
+          {anySleep && <> · Sleep row shows the night before each day</>}
+        </p>
         <p>{nudge.message}</p>
       </section>
 
       <MoodSection d={d} />
+      <SleepPatternSection d={d} />
       <EnergySection d={d} />
       <HardestSection d={d} />
 
@@ -206,6 +219,28 @@ function HardestSection({ d }: { d: InsightsData }) {
         </ul>
       )}
       <p className="sub">Predictions come from the type of work, its length and what you have finished before. Rate an item to teach it.</p>
+    </section>
+  )
+}
+
+function SleepPatternSection({ d }: { d: InsightsData }) {
+  const p = sleepPattern(d.sleep, d.moods, d.focusSessions)
+  if (p.nights === 0) return null
+  const focusLine = p.focusPct === null ? null
+    : Math.abs(p.focusPct) < 10 ? `Your focus time is about the same after 7+ hours of sleep as after less (${hm(p.focusLong)} and ${hm(p.focusShort)} a day).`
+    : `You focus ${Math.abs(p.focusPct)}% ${p.focusPct > 0 ? 'more' : 'less'} on days after 7+ hours of sleep (${hm(p.focusLong)} a day, compared with ${hm(p.focusShort)}).`
+  return (
+    <section className="tile span-6" aria-label="Sleep and your days">
+      <h2>Sleep and your days</h2>
+      {focusLine === null ? (
+        <p className="sub">Once you have logged at least {MIN_NIGHTS_EACH} nights of 7+ hours and {MIN_NIGHTS_EACH} shorter ones, this shows how sleep lines up with your focus time and mood. {p.nights} {p.nights === 1 ? 'night' : 'nights'} logged so far.</p>
+      ) : (
+        <>
+          <p>{focusLine}</p>
+          {p.moodLong !== null && p.moodShort !== null && <p className="sub">Mood averages {p.moodLong} of 5 after 7+ hours and {p.moodShort} after less.</p>}
+          <p className="sub">A pattern in your own logs over {p.nights} nights, not a rule. Busy days and short nights often come together.</p>
+        </>
+      )}
     </section>
   )
 }

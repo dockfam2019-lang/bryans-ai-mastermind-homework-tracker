@@ -20,13 +20,15 @@ export function useInsightsData() {
   const readingItems = useLive(() => repo.readingItems.all())
   const blocks = useLive(() => repo.studyBlocks.all())
   const settings = useLive(() => repo.settings.get('main'))
+  const gym = useLive(() => repo.gym.all())
+  const sleep = useLive(() => repo.sleep.all())
 
-  if (!assignments || !courses || !hobbies || !logs || !pauses || !focusSessions || !attendance || !moods || !windows || !readingItems || !blocks || !settings) return undefined
+  if (!assignments || !courses || !hobbies || !logs || !pauses || !focusSessions || !attendance || !moods || !windows || !readingItems || !blocks || !settings || !gym || !sleep) return undefined
 
   const active = hobbies.filter((h) => !h.archived)
   const bestStreak = Math.max(0, ...active.map((h) => computeStreak({ hobby: h, logs, pauses, today, weekStart: settings.weekStart }).best))
-  const game: GameInput = { assignments, focusSessions, logs, attendance, readingItems, bestStreak, today, weekStart: settings.weekStart }
-  return { now, today, assignments, courses, hobbies: active, logs, pauses, focusSessions, attendance, moods, windows, readingItems, blocks, settings, game }
+  const game: GameInput = { assignments, focusSessions, logs, attendance, readingItems, gym, sleep, bestStreak, today, weekStart: settings.weekStart }
+  return { now, today, assignments, courses, hobbies: active, logs, pauses, focusSessions, attendance, moods, windows, readingItems, blocks, settings, gym, sleep, game }
 }
 
 export type InsightsData = NonNullable<ReturnType<typeof useInsightsData>>

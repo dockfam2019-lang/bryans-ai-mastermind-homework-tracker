@@ -67,6 +67,12 @@ export function relativeDay(date: LocalDate, today: LocalDate): string {
   return `${MONTH_SHORT[d.getMonth()]} ${d.getDate()}`
 }
 
+/** relativeDay for the middle of a sentence: "today", "tomorrow", "yesterday", but "Fri" and "Nov 18" keep their capitals. */
+export function relativeDayInline(date: LocalDate, today: LocalDate): string {
+  const r = relativeDay(date, today)
+  return r === 'Today' || r === 'Tomorrow' || r === 'Yesterday' ? r.toLowerCase() : r
+}
+
 /** "2h 10m", "45m", "3d" style countdown. Negative values return "overdue". */
 export function formatCountdown(ms: number): string {
   if (ms < 0) return 'overdue'

@@ -23,6 +23,15 @@ describe('xp', () => {
   })
 })
 
+describe('gym and sleep xp', () => {
+  it('rewards logging, not the size of the workout or the hours slept, and counts one night per date', () => {
+    const z = { createdAt: 0, updatedAt: 0 }
+    const gym = [{ ...z, id: 'g1', localDate: '2026-11-10', split: 'push' as const, exercises: [] }, { ...z, id: 'g2', localDate: '2026-11-11', split: 'legs' as const, minutes: 120, exercises: [] }]
+    const sleep = [{ ...z, id: 's1', localDate: '2026-11-10', bedtime: '23:00', wake: '07:00', minutes: 480 }, { ...z, id: 's2', localDate: '2026-11-10', bedtime: '02:00', wake: '06:00', minutes: 240 }, { ...z, id: 's3', localDate: '2026-11-11', bedtime: '01:00', wake: '05:00', minutes: 240 }]
+    expect(computeXp({ ...base, gym, sleep })).toBe(2 * XP.workout + 2 * XP.sleepLog)
+  })
+})
+
 describe('levels', () => {
   it('starts at level 1 and gets harder', () => {
     expect(levelFor(0)).toMatchObject({ level: 1, floor: 0, next: 100, progress: 0 })

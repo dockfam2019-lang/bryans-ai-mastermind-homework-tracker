@@ -45,7 +45,7 @@ export function AiSettings({ settings }: { settings: Settings }) {
         <span className="mono">Coming later</span>
         <ul className="sub" style={{ margin: 0, paddingLeft: 18 }}>
           {IMPORTERS.filter((i) => !i.available).map((i) => <li key={i.id}>{i.name} import: {i.note}</li>)}
-          <li>Sync across devices: needs a server. The merge rules are built and tested; the server is not.</li>
+          <li>Sync across devices: the merge rules are built and tested; syncing itself is next on the Academy server.</li>
           <li>Study with friends (a shared live timer): needs a server. For now, share a class file or a friend code.</li>
         </ul>
       </div>

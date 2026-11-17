@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, openApp, test } from './fixtures'
 
 // Automated accessibility scan (WCAG 2.1 A and AA rules) on every main screen, in both themes.
-const PAGES = ['#/today', '#/week', '#/week/month', '#/week/plan', '#/school', '#/school/courses', '#/school/grades', '#/school/attendance', '#/school/reading', '#/school/cards', '#/life', '#/insights', '#/settings']
+const PAGES = ['#/today', '#/insights/academy', '#/week', '#/week/month', '#/week/plan', '#/school', '#/school/courses', '#/school/grades', '#/school/attendance', '#/school/reading', '#/school/cards', '#/life', '#/life/sleep', '#/life/gym', '#/insights', '#/settings']
 
 for (const theme of ['dark', 'light'] as const) {
   test(`no serious accessibility violations (${theme})`, async ({ page }) => {

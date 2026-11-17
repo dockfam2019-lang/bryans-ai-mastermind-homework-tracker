@@ -1,10 +1,11 @@
 // Sample data so the app has something to show on first run. Dates are relative to `today`
 // so the demo never looks stale. Users can clear it from Settings.
-import { addDays, weekday } from '../domain/dates'
+import { addDays, startOfWeek, weekday } from '../domain/dates'
 
 /** Moves a weekend date to the following Monday, so sample work is due on school days. */
 const schoolDay = (d: LocalDate): LocalDate => (weekday(d) === 6 ? addDays(d, 2) : weekday(d) === 0 ? addDays(d, 1) : d)
-import type { Assignment, Attendance, Hobby, Log, LocalDate, Settings } from '../domain/types'
+import { sleepMinutes } from '../domain/health'
+import type { Assignment, Attendance, GymSession, Hobby, Log, LocalDate, Settings } from '../domain/types'
 import type { Repository } from './repository'
 
 export const DEFAULT_SETTINGS: Omit<Settings, 'createdAt' | 'updatedAt'> = {
@@ -77,6 +78,36 @@ export async function seedSample(repo: Repository, today: LocalDate): Promise<vo
       await repo.logs.put(log)
     }
   }
+
+  // twelve nights of sleep (last night is left for you to log), mostly 7 to 8 hours
+  const nights: [string, string, 1 | 2 | 3 | 4 | 5][] = [
+    ['23:10', '07:00', 4], ['00:20', '06:50', 2], ['22:50', '06:45', 4], ['23:30', '07:05', 3], ['01:00', '07:10', 2], ['23:00', '07:30', 5],
+    ['22:40', '06:40', 4], ['23:45', '06:50', 3], ['00:40', '07:00', 2], ['23:05', '06:55', 4], ['22:30', '06:45', 5], ['00:10', '07:20', 3],
+  ]
+  for (let i = 0; i < nights.length; i++) {
+    const [bedtime, wake, rested] = nights[i]
+    await repo.sleep.put({ localDate: addDays(today, -(i + 1)), bedtime, wake, minutes: sleepMinutes(bedtime, wake), rested })
+  }
+
+  // the last three full weeks: push / pull / legs on Monday, Wednesday and Friday, weights creeping up
+  const plan: [GymSession['split'], [string, number, number][]][] = [
+    ['push', [['Bench press', 135, 8], ['Overhead press', 85, 8], ['Tricep pushdown', 50, 12]]],
+    ['pull', [['Deadlift', 185, 5], ['Lat pulldown', 110, 10], ['Bicep curl', 25, 12]]],
+    ['legs', [['Squat', 155, 6], ['Romanian deadlift', 135, 8], ['Calf raise', 90, 15]]],
+  ]
+  const thisWeek = startOfWeek(today, 0)
+  for (let k = 0; k < 9; k++) {
+    const [split, moves] = plan[k % 3]
+    const week = Math.floor(k / 3)
+    await repo.gym.put({
+      localDate: addDays(thisWeek, -7 * (3 - week) + 1 + (k % 3) * 2), split, minutes: 50 + (k % 2) * 10,
+      exercises: moves.map(([name, w, reps]) => ({ name, sets: [0, 1, 2].map(() => ({ reps, weight: w + week * 5 })) })),
+    })
+  }
+
+  // two intentions for this week, one already done
+  await repo.intentions.put({ week: thisWeek, text: 'Start the lab report before Thursday', done: true })
+  await repo.intentions.put({ week: thisWeek, text: 'Play guitar four times', done: false })
 
   const settings = await ensureSettings(repo)
   await repo.settings.put({ ...settings, seeded: true })

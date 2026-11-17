@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, countdownWords, diffDays, dueAt, formatCountdown, formatHM, formatTime, relativeDay, startOfWeek, toLocalDate, weekDates, weekday } from './dates'
+import { addDays, countdownWords, diffDays, dueAt, formatCountdown, formatHM, formatTime, relativeDay, relativeDayInline, startOfWeek, toLocalDate, weekDates, weekday } from './dates'
 
 describe('local dates', () => {
   it('formats a Date as a local calendar day, including late-evening edges', () => {
@@ -73,3 +73,10 @@ describe('local dates', () => {
   })
 })
 
+
+describe('relativeDayInline', () => {
+  it('lowercases only the words, never month names', () => {
+    expect(relativeDayInline('2026-11-17', '2026-11-17')).toBe('today')
+    expect(relativeDayInline('2026-11-02', '2026-11-17')).toBe('Nov 2')
+  })
+})

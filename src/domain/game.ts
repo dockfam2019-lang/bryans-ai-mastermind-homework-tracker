@@ -2,9 +2,10 @@
 // so there is nothing to lose: a missed day takes nothing away and no copy ever scolds.
 import { addDays, startOfWeek, toLocalDate } from './dates'
 import { sessionMinutes } from './streaks'
-import type { Assignment, Attendance, FocusSession, LocalDate, Log, ReadingItem } from './types'
+import type { Assignment, Attendance, FocusSession, GymSession, LocalDate, Log, ReadingItem, SleepLog } from './types'
 
-export const XP = { early: 25, onDay: 15, late: 10, perFocus25: 10, checkIn: 8 } as const
+// gym and sleep earn XP for logging, never for how hard you trained or how long you slept
+export const XP = { early: 25, onDay: 15, late: 10, perFocus25: 10, checkIn: 8, workout: 12, sleepLog: 4 } as const
 
 export interface GameInput {
   assignments: Assignment[]
@@ -12,6 +13,8 @@ export interface GameInput {
   logs: Log[]
   attendance: Attendance[]
   readingItems: ReadingItem[]
+  gym?: GymSession[]
+  sleep?: SleepLog[]
   /** Longest run, in periods, across all hobbies. */
   bestStreak: number
   today: LocalDate
@@ -33,7 +36,10 @@ export function computeXp(input: GameInput): number {
   const fromWork = input.assignments.reduce((s, a) => s + xpForAssignment(a), 0)
   const fromFocus = input.focusSessions.reduce((s, f) => s + Math.max(2, Math.round((f.minutes / 25) * XP.perFocus25)), 0)
   const fromHobbies = input.logs.length * XP.checkIn
-  return fromWork + fromFocus + fromHobbies
+  const fromGym = (input.gym?.length ?? 0) * XP.workout
+  // one night per date counts, so editing a night never adds XP twice
+  const fromSleep = new Set((input.sleep ?? []).map((s) => s.localDate)).size * XP.sleepLog
+  return fromWork + fromFocus + fromHobbies + fromGym + fromSleep
 }
 
 /** Level n starts at 50 * n * (n - 1) XP: 0, 100, 300, 600, 1000... */
@@ -66,6 +72,8 @@ export function computeBadges(input: GameInput): Badge[] {
     ['streak-7', 'Steady', 'Reach a 7 day or 7 week hobby streak', input.bestStreak, 7],
     ['on-time-10', 'Right on time', 'Log 10 on-time arrivals', onTime, 10],
     ['bookworm', 'Bookworm', 'Finish a reading', finishedReading, 1],
+    ['gym-10', 'Regular', 'Log 10 workouts', input.gym?.length ?? 0, 10],
+    ['sleep-14', 'Night log', 'Log 14 nights of sleep', new Set((input.sleep ?? []).map((s) => s.localDate)).size, 14],
   ]
   return defs.map(([id, title, description, progress, target]) => ({ id, title, description, progress: Math.min(progress, target), target, earned: progress >= target }))
 }

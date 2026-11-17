@@ -32,7 +32,9 @@ To install it as an app, open the production build in Chrome, Edge or Safari and
 
 ## What it does
 
-**Today** shows only what matters now: what is next and how long until it is due, classes today, study blocks, an exam countdown, devotional on-time dots, the workload for the next 14 days, what is due soon, and one-tap hobby check-ins. "Start for 5 minutes" opens a focus timer on the next assignment.
+**Today** shows only what matters now: what is next and how long until it is due, classes today, study blocks, an exam countdown, devotional on-time dots, the workload for the next 14 days, what is due soon, and one-tap hobby check-ins. "Start for 5 minutes" opens a focus timer on the next assignment. Three rings (Focus, Life, Rest) fill as the day goes, a "This week, I want to…" list holds up to three weekly intentions, and once you join the Academy leaderboard your rank for the week shows here too. The focus timer can play brown noise, rain or soft static, generated in the browser so it works offline.
+
+**Daily check-in** logs the whole day on one screen in about 30 seconds: tick off finished work and hobbies, mark attendance (it starts at "on time", so you only tap the exceptions) and pick a mood. It opens by itself the first time you open the app after your check-in time (8 pm by default), and Settings can add a repeating calendar event so your phone reminds you even when the app is closed; the event links straight to the check-in.
 
 **School**
 - Add assignments with one sentence: `math ch5 problems due fri 9am ~45m` fills in the course, date, time and estimate.
@@ -44,18 +46,24 @@ To install it as an app, open the production build in Chrome, Edge or Safari and
 
 **Week** has week and month calendars and a Plan tab that suggests study blocks before each due date (accept, move or dismiss), warns about overloaded days, and can put hard work in your best hours.
 
-**Life** tracks hobbies with flexible goals (every day, certain weekdays, N times a week, or minutes a week). Streaks forgive one missed day, freezes and vacation mode never count against you, and a GitHub-style heatmap keeps every good day visible. Each hobby has stats, a journal, milestones and progress photos.
+**Life** has **Sleep** and **Gym**. Sleep is a one-tap morning log (bedtime, wake time and how rested you feel, filled in with your usual times), a bedtime goal worked back from tomorrow's first class with a "wind down by" time and reminder, and the last week of nights. Gym logs a split (push, pull, legs, upper, lower, full body or custom) with exercises, sets, reps and weight, keeps personal records per exercise and celebrates new ones, and has a weekly goal with the same forgiving streak as hobbies. Both also appear in the evening check-in, in the Insights balance chart, and in a "Sleep and your days" card that compares focus time and mood after 7+ hours of sleep once there is enough data. Life also tracks hobbies with flexible goals (every day, certain weekdays, N times a week, or minutes a week). Streaks forgive one missed day, freezes and vacation mode never count against you, and a GitHub-style heatmap keeps every good day visible. Each hobby has stats, a journal, milestones and progress photos.
 
 **Insights** has a weekly review, workload chart and heatmap, a school vs hobby balance chart, a mood check-in with a gentle burnout signal (self-tracking, not medical advice), the hours you focus best, the assignments likely to be hardest and why, and a semester recap image. The optional game layer adds XP, levels, badges, weekly quests and a friends leaderboard, and never takes anything away for a missed day.
 
 **Settings** covers theme, week start, reminders (in the app, plus system notifications if you allow them), tone (gentle, balanced or strict), JSON backup and restore, and calendar (.ics) and CSV import and export.
 
-Keyboard: `n` new assignment, `t` today, `/` search.
+Keyboard: `Ctrl+K` or `Cmd+K` opens quick actions (also the search button in the top bar): jump anywhere, start focus on any assignment, mark it done, check in on a hobby, log a workout or sleep, or switch theme. `n` new assignment, `t` today, `/` search.
 
 | | |
 | --- | --- |
 | ![School](docs/screenshots/school-desktop.png) | ![Plan](docs/screenshots/week-plan-desktop.png) |
 | ![Life](docs/screenshots/life-desktop.png) | ![Insights](docs/screenshots/insights-desktop.png) |
+
+## Academy leaderboard (optional, online)
+
+Insights, Academy is an opt-in school leaderboard. Sign in with Google, pick a display name, and each week the app uploads four numbers: XP, focus minutes, assignments finished on time and your best current streak. Nothing else leaves the device. Boards cover the whole school, your grade, each class you join (by code) and mutual friends, plus a class focus challenge. Weeks reset every Monday, and "Leave and delete my data" removes everything on the server at once.
+
+The API is a Cloudflare Pages Function (`functions/api/`, code in `src/server/`) on a D1 database (`migrations/`). To run it locally: `npm run build`, then `npx wrangler d1 migrations apply studyboard --local` once, then `npx wrangler pages dev dist --port 8788`. A `.dev.vars` file with `DEV_LOGIN=1` adds a test sign-in that only works on localhost. The browser test for it runs with `ACADEMY_URL=http://127.0.0.1:8788 npx playwright test e2e/academy.spec.ts --project=desktop`. The plan and privacy notes are in [`docs/ACADEMY-LEADERBOARD.md`](docs/ACADEMY-LEADERBOARD.md).
 
 ## AI and privacy
 
@@ -68,7 +76,7 @@ Everything works without AI and without the internet. AI is off by default. If y
 - `src/domain/` holds the logic as pure, tested functions: local dates, streaks, quick-add parsing, schedules and A/B rotations, reminders, workload, the study planner, exam prep, grades, Pomodoro, reading pace, attendance, game rules, balance, difficulty prediction, energy windows, wellbeing, ICS and CSV, flashcards and sharing.
 - `src/features/` has one folder per screen; `src/ui/` holds the theme and shared pieces.
 - Dates are stored as local `YYYY-MM-DD` strings, so travel, daylight saving changes and midnight never break a streak.
-- No network calls except loading the app, and the optional AI requests you start yourself. Fonts are bundled.
+- No network calls except loading the app, the optional AI requests you start yourself, and, only after you join the Academy leaderboard, your weekly score. Fonts are bundled.
 
 ## Status
 

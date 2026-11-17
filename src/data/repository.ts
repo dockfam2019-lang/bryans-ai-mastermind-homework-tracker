@@ -2,7 +2,7 @@
 // for SQLite-WASM later without touching feature code.
 import type {
   Assignment, Attendance, BlobRecord, Base, Card, ClassNote, Course, Deck, EnergyWindow, FocusSession, GameState,
-  GradingScale, Hobby, ID, InboxItem, Log, Milestone, MoodCheckin, Pause, ReadingItem, Review, Settings, StudyBlock,
+  GradingScale, GymSession, Hobby, Intention, ID, InboxItem, Log, Milestone, MoodCheckin, Pause, ReadingItem, Review, Settings, SleepLog, StudyBlock,
 } from '../domain/types'
 
 export type NewItem<T extends Base> = Omit<T, keyof Base> & Partial<Base>
@@ -38,6 +38,9 @@ export interface Repository {
   classNotes: Store<ClassNote>
   energyWindows: Store<EnergyWindow>
   moods: Store<MoodCheckin>
+  gym: Store<GymSession>
+  sleep: Store<SleepLog>
+  intentions: Store<Intention>
   readingItems: Store<ReadingItem>
   decks: Store<Deck>
   cards: Store<Card>

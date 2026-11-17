@@ -1,5 +1,7 @@
 import { useEffect } from 'react'
 import { repo } from '../data'
+import { DailyCheckIn } from '../features/checkin/DailyCheckIn'
+import { CommandPalette, openPalette } from '../features/palette/CommandPalette'
 import { FocusDock } from '../features/focus/FocusDock'
 import { InsightsPage } from '../features/insights/InsightsPage'
 import { LifePage } from '../features/life/LifePage'
@@ -10,6 +12,7 @@ import { WeekPage } from '../features/week/WeekPage'
 import { useHashRoute, useLive } from '../ui/hooks'
 import { ToastHost } from '../ui/ToastHost'
 import { useReminders } from '../ui/useReminders'
+import { useScoreSync } from '../net/useScoreSync'
 import { DEFAULT_ROUTE, ROUTES } from './routes'
 
 function useTheme() {
@@ -66,6 +69,7 @@ export function App() {
   useTheme()
   useShortcuts()
   useReminders()
+  useScoreSync()
   const route = useHashRoute(DEFAULT_ROUTE)
   const head = route.split('/')[0]
   return (
@@ -75,6 +79,9 @@ export function App() {
           {ROUTES.filter((r) => r.nav).map((r) => (
             <a key={r.path} href={`#/${r.path}`} aria-current={head === r.path ? 'page' : undefined}>{r.label}</a>
           ))}
+          <button className="gear" type="button" onClick={openPalette} aria-label="Quick actions" title="Quick actions (Ctrl+K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>
+          </button>
           <a className="gear" href="#/settings" aria-label="Settings" aria-current={head === 'settings' ? 'page' : undefined}>⚙</a>
         </nav>
       </header>
@@ -82,6 +89,8 @@ export function App() {
         <Page route={route} />
       </main>
       <FocusDock />
+      <DailyCheckIn route={route} />
+      <CommandPalette />
       <ToastHost />
     </div>
   )

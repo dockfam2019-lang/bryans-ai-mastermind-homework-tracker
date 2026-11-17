@@ -8,3 +8,5 @@ playwright-report
 test-results
 .gh-pages
 *.tsbuildinfo
+.dev.vars
+.wrangler

@@ -10,9 +10,24 @@ describe('balanceByDay', () => {
     const days = balanceByDay([f('2026-11-10', 50), f('2026-11-09', 30, 'hobby'), f('2026-11-01', 99)], [l('2026-11-10', 40), l('2026-11-08')], '2026-11-10')
     expect(days).toHaveLength(7)
     expect(days[0].date).toBe('2026-11-04')
-    expect(days[6]).toEqual({ date: '2026-11-10', schoolMin: 50, hobbyMin: 40 })
+    expect(days[6]).toEqual({ date: '2026-11-10', schoolMin: 50, hobbyMin: 40, gymMin: 0, sleepMin: null })
     expect(days[5]).toMatchObject({ hobbyMin: 30 })
     expect(days[4]).toMatchObject({ hobbyMin: 20 }) // check-in without a duration counts as 20
+  })
+})
+
+describe('balanceByDay with gym and sleep', () => {
+  it('adds workout minutes (or an estimate from sets) and the night of sleep before each day', () => {
+    const z = { createdAt: 0, updatedAt: 0 }
+    const days = balanceByDay([], [], '2026-11-10', 7, {
+      gym: [{ ...z, id: 'a', localDate: '2026-11-10', split: 'push', minutes: 50, exercises: [] }, { ...z, id: 'b', localDate: '2026-11-09', split: 'legs', exercises: [{ name: 'Squat', sets: [{ reps: 5, weight: 100 }, { reps: 5, weight: 100 }, { reps: 5, weight: 100 }, { reps: 5, weight: 100 }, { reps: 5, weight: 100 }, { reps: 5, weight: 100 }] }] }],
+      sleep: [{ ...z, id: 's', localDate: '2026-11-10', bedtime: '23:00', wake: '07:00', minutes: 480 }],
+    })
+    expect(days[6]).toMatchObject({ gymMin: 50, sleepMin: 480 })
+    expect(days[5]).toMatchObject({ gymMin: 24, sleepMin: null })
+  })
+  it('counts workouts with hobbies when judging balance', () => {
+    expect(balanceNudge([{ date: '2026-11-10', schoolMin: 60, hobbyMin: 0, gymMin: 240 }], 2).tone).toBe('hobby-heavy')
   })
 })
 

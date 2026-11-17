@@ -1,5 +1,5 @@
 import { repo } from '../../data'
-import { formatTime, relativeDay, toLocalDate } from '../../domain/dates'
+import { formatTime, relativeDayInline, toLocalDate } from '../../domain/dates'
 import type { Assignment } from '../../domain/types'
 import { showToast } from '../../ui/toast'
 
@@ -18,7 +18,7 @@ export function OverdueBanner({ items, now }: { items: Assignment[]; now: Date }
       <ul>
         {items.map((a) => (
           <li key={a.id}>
-            <span><b>{a.title}</b> <span className="sub">was due {relativeDay(a.dueDate, today).toLowerCase()}{a.dueTime ? ` at ${formatTime(a.dueTime)}` : ''}</span></span>
+            <span><b>{a.title}</b> <span className="sub">was due {relativeDayInline(a.dueDate, today)}{a.dueTime ? ` at ${formatTime(a.dueTime)}` : ''}</span></span>
             <button className="btn ghost" type="button" onClick={() => markDone(a)}>Mark done</button>
           </li>
         ))}

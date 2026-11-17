@@ -6,6 +6,7 @@ import type { ThemeSetting } from '../../domain/types'
 import { useLive } from '../../ui/hooks'
 import { AiSettings } from './AiSettings'
 import { DataTools } from './DataTools'
+import { CheckInSettings } from './CheckInSettings'
 
 export function SettingsPage() {
   const settings = useLive(() => repo.settings.get('main'))
@@ -75,6 +76,7 @@ export function SettingsPage() {
           {permission === 'granted' && <p className="sub">System notifications are on. Some browsers, such as Safari on iPhone, only deliver them when the app is open.</p>}
           {permission === 'denied' && <p className="sub">System notifications are blocked in your browser settings. In-app reminders still work.</p>}
         </div>
+        <CheckInSettings settings={settings} />
         <div className="field">
           <span className="mono" id="game-label">Game layer (XP, levels, badges, quests)</span>
           <div className="seg" role="group" aria-labelledby="game-label">

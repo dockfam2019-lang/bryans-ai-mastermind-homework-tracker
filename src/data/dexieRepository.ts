@@ -3,7 +3,7 @@ import type { Base } from '../domain/types'
 import type { NewItem, Repository, Snapshot, Store } from './repository'
 
 // Index definitions per table. The first key is the primary key.
-const SCHEMA = {
+const SCHEMA_V1 = {
   courses: 'id, name',
   assignments: 'id, courseId, dueDate, status',
   milestones: 'id, assignmentId, date',
@@ -26,6 +26,9 @@ const SCHEMA = {
   settings: 'id',
   blobs: 'id',
 } as const
+// version 3 adds gym sessions and sleep; version 4 adds weekly intentions
+const SCHEMA_V3 = { ...SCHEMA_V1, gym: 'id, localDate', sleep: 'id, localDate' } as const
+const SCHEMA = { ...SCHEMA_V3, intentions: 'id, week' } as const
 
 type TableName = keyof typeof SCHEMA
 const EXPORTED = (Object.keys(SCHEMA) as TableName[]).filter((t) => t !== 'blobs')
@@ -51,12 +54,14 @@ class DexieStore<T extends Base> implements Store<T> {
 export class StudyboardDB extends Dexie {
   constructor(name = 'studyboard') {
     super(name)
-    this.version(1).stores(SCHEMA)
+    this.version(1).stores(SCHEMA_V1)
     // the sample exam was once called "Unit 5 exam prep"; the item is the exam itself
-    this.version(2).stores(SCHEMA).upgrade((tx) =>
+    this.version(2).stores(SCHEMA_V1).upgrade((tx) =>
       tx.table('assignments').toCollection().modify((a: { title: string; type: string }) => {
         if (a.type === 'exam' && a.title === 'Unit 5 exam prep') a.title = 'Unit 5 exam'
       }))
+    this.version(3).stores(SCHEMA_V3)
+    this.version(4).stores(SCHEMA)
   }
 }
 
@@ -71,7 +76,7 @@ export function createDexieRepository(name = 'studyboard'): Repository & { db: S
     courses: s('courses'), assignments: s('assignments'), milestones: s('milestones'), studyBlocks: s('studyBlocks'),
     inbox: s('inbox'), gradingScales: s('gradingScales'), hobbies: s('hobbies'), logs: s('logs'), pauses: s('pauses'),
     focusSessions: s('focusSessions'), attendance: s('attendance'), classNotes: s('classNotes'),
-    energyWindows: s('energyWindows'), moods: s('moods'), readingItems: s('readingItems'), decks: s('decks'),
+    energyWindows: s('energyWindows'), moods: s('moods'), gym: s('gym'), sleep: s('sleep'), intentions: s('intentions'), readingItems: s('readingItems'), decks: s('decks'),
     cards: s('cards'), reviews: s('reviews'), game: s('game'), settings: s('settings'), blobs: s('blobs'),
     async exportAll(): Promise<Snapshot> {
       const tables: Record<string, unknown[]> = {}

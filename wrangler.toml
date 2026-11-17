@@ -1,0 +1,15 @@
+# Cloudflare Pages project: the static app in dist/ plus the Academy API in functions/.
+name = "studyboard"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "studyboard"
+database_id = "24daa2c7-3fa2-4d64-a699-f620bfdd0735"
+migrations_dir = "migrations"
+
+# GOOGLE_CLIENT_ID is public (it appears in the page), so it can live here once created.
+# Leave it empty until then: sign-in shows "not set up yet" and nothing else changes.
+[vars]
+GOOGLE_CLIENT_ID = ""

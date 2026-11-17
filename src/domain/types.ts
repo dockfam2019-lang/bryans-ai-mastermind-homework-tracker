@@ -159,6 +159,46 @@ export interface MoodCheckin extends Base {
   note?: string
 }
 
+export type GymSplit = 'push' | 'pull' | 'legs' | 'upper' | 'lower' | 'full' | 'custom'
+
+export interface GymSet {
+  reps: number
+  /** In the unit chosen in settings (lb by default). 0 for bodyweight. */
+  weight: number
+}
+
+export interface GymExercise {
+  name: string
+  sets: GymSet[]
+}
+
+export interface GymSession extends Base {
+  localDate: LocalDate
+  split: GymSplit
+  /** Name for a custom split, such as "Arms" or "Run". */
+  label?: string
+  minutes?: number
+  exercises: GymExercise[]
+  note?: string
+}
+
+/** One night of sleep, filed under the date you woke up. */
+export interface SleepLog extends Base {
+  localDate: LocalDate
+  bedtime: TimeOfDay
+  wake: TimeOfDay
+  minutes: number
+  /** How rested you felt, 1 (very tired) to 5 (very rested). */
+  rested?: 1 | 2 | 3 | 4 | 5
+}
+
+/** One of up to three things you mean to do this week. `week` is the first day of the week (your week-start setting). */
+export interface Intention extends Base {
+  week: LocalDate
+  text: string
+  done: boolean
+}
+
 export interface ReadingItem extends Base {
   title: string
   totalPages: number
@@ -209,6 +249,25 @@ export interface Settings extends Base {
   rotationStart?: LocalDate
   /** Minutes per day set aside for study blocks. Default 120. */
   studyMinutesPerDay?: number
+  /** When the daily check-in is offered, HH:mm. Default 20:00. */
+  checkInTime?: TimeOfDay
+  /** The last day the daily check-in was saved. */
+  lastCheckIn?: LocalDate
+  /** A day the check-in was put off with "Not tonight", so it is not offered again that day. */
+  checkInSkipped?: LocalDate
+  /** Hours of sleep to aim for. Default 8. */
+  sleepHours?: number
+  /** Minutes between waking and the first class (getting ready, travel). Default 60. */
+  morningPrepMin?: number
+  /** Minutes of wind-down before bed. Default 30. */
+  windDownMin?: number
+  /** Wake time on days without class. Default 07:00. */
+  sleepWake?: TimeOfDay
+  /** Wind-down reminder. Default on. */
+  windDownReminder?: boolean
+  /** Workouts a week to aim for. Default 3. */
+  gymPerWeek?: number
+  weightUnit?: 'lb' | 'kg'
   seeded: boolean
 }
 

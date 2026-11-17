@@ -10,6 +10,9 @@ import { HeatGrid } from './HeatGrid'
 import { HobbyCard, type HobbyData } from './HobbyCard'
 import { HobbyDetail } from './HobbyDetail'
 import { HobbyForm } from './HobbyForm'
+import { HealthTiles } from './HealthTiles'
+import { GymPage } from './GymPage'
+import { SleepPage } from './SleepPage'
 
 export function LifePage({ sub }: { sub: string }) {
   const now = useNow()
@@ -33,6 +36,9 @@ export function LifePage({ sub }: { sub: string }) {
       <CheckInDialog hobby={checking} onClose={() => setChecking(null)} />
     </>
   )
+
+  if (sub === 'sleep') return <SleepPage settings={settings} today={today} now={now} />
+  if (sub === 'gym') return <GymPage settings={settings} today={today} />
 
   if (sub) {
     return detail ? (
@@ -62,6 +68,8 @@ export function LifePage({ sub }: { sub: string }) {
         )}
       </div>
       {openPause && <p className="sub" style={{ marginBottom: 16 }}>Paused since {openPause.start}. Nothing counts against you right now.</p>}
+
+      <HealthTiles settings={settings} today={today} now={now} />
 
       {active.length === 0 ? (
         <div className="empty">

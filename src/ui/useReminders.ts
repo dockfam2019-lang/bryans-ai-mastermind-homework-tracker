@@ -1,5 +1,8 @@
 import { useEffect } from 'react'
 import { repo } from '../data'
+import { checkInDue } from '../domain/checkin'
+import { formatTime, toLocalDate } from '../domain/dates'
+import { nextSleepGoal } from '../domain/health'
 import { classAlerts, dueReminders, type Reminder } from '../domain/reminders'
 import { withTone } from '../domain/tone'
 import { showToast } from './toast'
@@ -34,6 +37,16 @@ export function useReminders() {
       const now = new Date()
       const [assignments, courses] = await Promise.all([repo.assignments.all(), repo.courses.all()])
       const due = [...dueReminders(assignments, now, fired), ...classAlerts(courses, now, fired, settings.rotationStart)]
+      const checkInKey = `checkin:${toLocalDate(now)}`
+      if (checkInDue(now, settings) && !fired.has(checkInKey)) due.push({ key: checkInKey, title: 'Daily check-in', body: 'How did today go? About 30 seconds.' })
+      if (settings.windDownReminder !== false) {
+        const goal = nextSleepGoal(now, toLocalDate(now), courses, settings)
+        const key = `winddown:${goal.wakeDate}`
+        // only inside the wind-down window, so opening the app at 3 am does not announce it late
+        if (now >= goal.windDownAt && now < goal.bedAt && !fired.has(key)) {
+          due.push({ key, title: 'Time to wind down', body: `Aim for bed around ${formatTime(goal.bedtime)}. You wake at ${formatTime(goal.wake)} for ${goal.reason}.` })
+        }
+      }
       if (due.length === 0) return
       for (const r of due) {
         fired.add(r.key)
