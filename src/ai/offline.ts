@@ -5,7 +5,8 @@ import { toLocalDate } from '../domain/dates'
 import { parseQuickAdd } from '../domain/quickAdd'
 import { splitIntoSteps } from '../domain/steps'
 import type { Course } from '../domain/types'
-import type { AiProvider, ExtractedAssignment, ExtractInput, SuggestedStep } from './types'
+import type { AiProvider, ExtractedAssignment, ExtractInput, SuggestedStep, VoiceInput } from './types'
+import { offlineVoice } from './offlineVoice'
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
 const MONTH_DATE = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s*(\d{4}))?\b/i
@@ -51,6 +52,9 @@ export const offlineProvider: AiProvider = {
   async extractAssignments(input: ExtractInput) {
     if (!input.text) throw new Error('Offline reading needs text. PDFs need the AI option turned on in Settings, or paste the text instead.')
     return offlineExtract(input.text, input.today, input.courseNames)
+  },
+  async fromVoice(input: VoiceInput) {
+    return offlineVoice(input)
   },
   async breakIntoSteps({ title, minutes }): Promise<SuggestedStep[]> {
     return splitIntoSteps(title, minutes ?? 45, () => '').map((s) => ({ title: s.title }))

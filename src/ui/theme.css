@@ -499,3 +499,16 @@ button.gear:hover { background: var(--fill-strong); }
 .palette li[aria-selected='true'] { background: var(--fill-strong); }
 .palette-keys { margin: 0; }
 .dock-sound select { width: auto; padding: 4px 10px; font-size: 0.8rem; }
+
+/* Speak an assignment */
+.voice { display: grid; gap: 12px; }
+.btn.mic { justify-self: start; font-size: 1.05rem; padding: 14px 22px; }
+.btn.mic span { color: #ff5d5d; margin-right: 6px; }
+.listening { display: flex; align-items: center; gap: 10px; font-weight: 600; margin: 0; }
+.pulse { width: 12px; height: 12px; border-radius: 50%; background: #ff5d5d; animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
+.transcript { font-size: 1.05rem; line-height: 1.5; min-height: 3em; margin: 0; white-space: pre-wrap; }
+.transcript .interim { color: var(--muted); }
+.voice .reqs { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.voice-type { display: grid; gap: 8px; }

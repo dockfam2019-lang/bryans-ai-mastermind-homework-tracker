@@ -95,7 +95,10 @@ export function TodayPage() {
         <p className="mono">{`${DAY_SHORT[d.getDay()]} · ${MONTH_SHORT[d.getMonth()]} ${d.getDate()}`}</p>
         <h1>{dueToday.length === 0 ? 'Nothing due today.' : `${dueToday.length} due today.`}</h1>
         {late.length > 0 && <p><span className="tag-overdue">Overdue</span> {late.map((a) => a.title).join(', ')}. Catch up when you can, or mark it done below.</p>}
-        {!checkInWaiting && <p className="sub">{settings.lastCheckIn === today ? 'Checked in for today. ' : ''}<button className="linkbtn" type="button" onClick={openCheckIn}>{settings.lastCheckIn === today ? 'Change it' : 'Log today in 30 seconds'}</button></p>}
+        <p className="sub">
+          {!checkInWaiting && <>{settings.lastCheckIn === today ? 'Checked in for today. ' : ''}<button className="linkbtn" type="button" onClick={openCheckIn}>{settings.lastCheckIn === today ? 'Change it' : 'Log today in 30 seconds'}</button> · </>}
+          <a href="#/school/voice">Speak a new assignment</a>
+        </p>
       </div>
       <ShortfallWarning shortfalls={plan.shortfalls} assignments={assignments} today={today} />
 

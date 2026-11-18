@@ -37,6 +37,7 @@ To install it as an app, open the production build in Chrome, Edge or Safari and
 **Daily check-in** logs the whole day on one screen in about 30 seconds: tick off finished work and hobbies, mark attendance (it starts at "on time", so you only tap the exceptions) and pick a mood. It opens by itself the first time you open the app after your check-in time (8 pm by default), and Settings can add a repeating calendar event so your phone reminds you even when the app is closed; the event links straight to the check-in.
 
 **School**
+- Speak an assignment (School, Speak): talk through the class, what it is, when it is due and the requirements, and it is added as soon as you stop, with the requirements in its notes and steps as subtasks. Uses the browser's speech recognition; with AI on, Claude reads the transcript, otherwise an offline reader does. You can also type or paste.
 - Add assignments with one sentence: `math ch5 problems due fri 9am ~45m` fills in the course, date, time and estimate.
 - Courses with weekly, block or A/B rotating timetables. Share a course with classmates as a file.
 - Grades with custom scales and a "what do I need on the final" calculator.
@@ -76,7 +77,7 @@ Everything works without AI and without the internet. AI is off by default. If y
 - `src/domain/` holds the logic as pure, tested functions: local dates, streaks, quick-add parsing, schedules and A/B rotations, reminders, workload, the study planner, exam prep, grades, Pomodoro, reading pace, attendance, game rules, balance, difficulty prediction, energy windows, wellbeing, ICS and CSV, flashcards and sharing.
 - `src/features/` has one folder per screen; `src/ui/` holds the theme and shared pieces.
 - Dates are stored as local `YYYY-MM-DD` strings, so travel, daylight saving changes and midnight never break a streak.
-- No network calls except loading the app, the optional AI requests you start yourself, and, only after you join the Academy leaderboard, your weekly score. Fonts are bundled.
+- No network calls except loading the app, the optional AI requests you start yourself, the browser's own speech recognition when you use Speak, and, only after you join the Academy leaderboard, your weekly score. Fonts are bundled.
 
 ## Status
 

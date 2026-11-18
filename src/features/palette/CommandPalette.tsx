@@ -36,6 +36,7 @@ function buildCommands(assignments: Assignment[], hobbies: Hobby[], settings: Se
   const cmds: Command[] = [
     { id: 'checkin', label: 'Check in for today', hint: 'about 30 seconds', keywords: 'log day evening mood attendance', run: openCheckIn },
     ...(next ? [{ id: 'focus-next', label: `Start focus: ${next.title}`, hint: 'next up, 25 minutes', keywords: 'pomodoro timer study', run: () => startFocus({ type: 'assignment', id: next.id, title: next.title }) }] : []),
+    { id: 'speak', label: 'Speak an assignment', hint: 'voice', keywords: 'talk dictate microphone record homework project requirements', run: go('#/school/voice') },
     { id: 'new', label: 'New assignment', keywords: 'add homework task', run: () => { window.location.hash = '#/school'; setTimeout(() => window.dispatchEvent(new CustomEvent('studyboard:new-assignment')), 60) } },
     { id: 'gym', label: 'Log a workout', keywords: 'gym lift exercise sets', run: go('#/life/gym') },
     { id: 'sleep', label: "Log last night's sleep", keywords: 'bed wake rest', run: go('#/life/sleep') },

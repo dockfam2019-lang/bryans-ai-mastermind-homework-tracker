@@ -13,10 +13,12 @@ import { ReadingPanel } from './ReadingPanel'
 import { CoursesPanel } from './CoursesPanel'
 import { InboxPanel } from './InboxPanel'
 import { QuickAdd } from './QuickAdd'
+import { VoicePanel } from './VoicePanel'
 import { SetupWizard } from './SetupWizard'
 
 const TABS = [
   { id: '', label: 'Assignments' },
+  { id: 'voice', label: 'Speak' },
   { id: 'courses', label: 'Courses' },
   { id: 'grades', label: 'Grades' },
   { id: 'attendance', label: 'Attendance' },
@@ -95,6 +97,7 @@ export function SchoolPage({ tab }: { tab: string }) {
           <AssignmentList assignments={assignments} courses={courses} now={now} today={today} onEdit={(a: Assignment) => setDraft(a)} />
         </>
       )}
+      {tab === 'voice' && <VoicePanel courses={courses} today={today} aiEnabled={settings.aiEnabled} onEdit={(a) => setDraft(a)} />}
       {tab === 'courses' && <CoursesPanel courses={courses} />}
       {tab === 'grades' && <GradesPanel courses={courses} assignments={assignments} scales={scales} />}
       {tab === 'attendance' && <AttendancePanel courses={courses} records={attendance} notes={notes} today={today} rotationStart={settings.rotationStart} />}

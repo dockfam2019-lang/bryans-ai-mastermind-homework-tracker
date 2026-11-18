@@ -3,7 +3,7 @@
 // the syllabus text or PDF (or one assignment's title, notes and estimate), today's date and course names.
 import Anthropic from '@anthropic-ai/sdk'
 import type { AssignmentType } from '../domain/types'
-import type { AiProvider, ExtractedAssignment, ExtractInput, SuggestedStep } from './types'
+import type { AiProvider, ExtractedAssignment, ExtractInput, SuggestedStep, VoiceAssignment, VoiceInput } from './types'
 
 import { CLAUDE_MODEL } from './model'
 
@@ -45,6 +45,45 @@ const STEPS_SCHEMA = {
     },
   },
 } as const
+
+const VOICE_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['title', 'course', 'dueDate', 'dueTime', 'type', 'estimatedMinutes', 'requirements', 'steps'],
+  properties: {
+    title: { type: 'string', description: 'A short name for the assignment, at most 60 characters' },
+    course: { type: 'string', description: 'One of the given course names, or empty if unclear' },
+    dueDate: { type: 'string', description: 'YYYY-MM-DD, or empty if no due date was said' },
+    dueTime: { type: 'string', description: 'HH:mm in 24 hour time, or empty if none was said' },
+    type: { type: 'string', enum: TYPES },
+    estimatedMinutes: { type: 'integer', description: 'Minutes of work: what the student said, else your estimate, else 0' },
+    requirements: { type: 'array', items: { type: 'string' }, description: 'Each requirement the student mentioned, as a short point. Empty if none.' },
+    steps: {
+      type: 'array',
+      description: '3 to 8 concrete steps to finish it, each with minutes. Empty for a small task.',
+      items: { type: 'object', additionalProperties: false, required: ['title', 'minutes'], properties: { title: { type: 'string' }, minutes: { type: 'integer' } } },
+    },
+  },
+} as const
+
+/** Keeps a voice result well-formed whatever came back. */
+export function cleanVoice(raw: unknown): VoiceAssignment {
+  const x = (raw ?? {}) as Record<string, unknown>
+  const title = typeof x.title === 'string' && x.title.trim() ? x.title.trim().slice(0, 80) : 'Voice note'
+  const dueDate = typeof x.dueDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.dueDate) ? x.dueDate : undefined
+  const dueTime = typeof x.dueTime === 'string' && /^\d{2}:\d{2}$/.test(x.dueTime) ? x.dueTime : undefined
+  const est = Number(x.estimatedMinutes)
+  const requirements = Array.isArray(x.requirements) ? x.requirements.filter((r): r is string => typeof r === 'string' && !!r.trim()).map((r) => r.trim().slice(0, 300)).slice(0, 20) : []
+  return {
+    title,
+    course: typeof x.course === 'string' && x.course.trim() ? x.course.trim() : undefined,
+    dueDate, dueTime,
+    type: TYPES.includes(x.type as AssignmentType) ? (x.type as AssignmentType) : 'homework',
+    estimatedMinutes: est > 0 && est <= 1200 ? Math.round(est) : undefined,
+    requirements,
+    steps: cleanSteps({ steps: x.steps }),
+  }
+}
 
 /** Turns SDK errors into sentences a student can act on. */
 export function explainError(e: unknown): Error {
@@ -127,6 +166,15 @@ export function claudeProvider(apiKey: string): AiProvider {
         ].join('\n'),
       })
       return cleanExtracted(await askJson(apiKey, 'You read school syllabi and extract dated assignments accurately. Never invent items or dates.', content, EXTRACT_SCHEMA))
+    },
+    async fromVoice(input: VoiceInput) {
+      const text = [
+        `Today is ${input.today} (${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date(input.today + 'T12:00:00').getDay()]}). My courses: ${input.courseNames.join(', ') || 'none yet'}.`,
+        'Here is what I said about a homework assignment, transcribed by speech recognition (expect missing punctuation and misheard words).',
+        'Turn it into one assignment. Work out relative dates such as "next Friday" from today. Keep every requirement I mentioned; do not add requirements I did not say.',
+        `\nTranscript:\n${input.transcript}`,
+      ].join('\n')
+      return cleanVoice(await askJson(apiKey, 'You turn a student\'s spoken description of homework into a clear assignment with its requirements. Never invent due dates or requirements.', [{ type: 'text', text }], VOICE_SCHEMA))
     },
     async breakIntoSteps({ title, notes, minutes }) {
       const text = `Break this school task into 3 to 8 concrete steps a student can start right away, each with minutes.\nTask: ${title}${notes ? `\nNotes: ${notes}` : ''}${minutes ? `\nTotal time available: about ${minutes} minutes.` : ''}`
