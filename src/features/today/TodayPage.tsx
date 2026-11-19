@@ -5,7 +5,8 @@ import { examCards } from '../../domain/exams'
 import { loadByDay, peakDay } from '../../domain/load'
 import { classesOn } from '../../domain/schedule'
 import type { Assignment, Course } from '../../domain/types'
-import { bucketize } from '../../domain/status'
+import { bucketize, todayHeadline } from '../../domain/status'
+import { OverdueBanner } from './OverdueBanner'
 import { useLive, useNow } from '../../ui/hooks'
 import { startFocus } from '../focus/focusStore'
 import { computeXp, levelFor, weeklyQuests } from '../../domain/game'
@@ -15,9 +16,10 @@ import { checkInDue } from '../../domain/checkin'
 import { openCheckIn } from '../checkin/actions'
 import { createPrepBlocks, markBlockDone } from '../plan/planActions'
 import { acceptSuggestion, usePlan } from '../plan/usePlan'
-import { ShortfallWarning } from '../plan/ShortfallWarning'
 import { PulseChart } from './PulseChart'
 import { RingsTile } from './RingsTile'
+import { CushionTile } from './CushionTile'
+import { capacityCheck } from '../../domain/capacity'
 import { IntentionsTile } from './IntentionsTile'
 import { AcademyTile } from './AcademyTile'
 import { dailyRings } from '../../domain/rings'
@@ -74,6 +76,8 @@ export function TodayPage() {
   const todaysBlocks = blocks.filter((b) => b.date === today && (b.state === 'accepted' || b.state === 'done')).sort((a, b) => (a.start ?? '99').localeCompare(b.start ?? '99'))
   const todaysSuggestions = plan.suggestions.filter((x) => x.date === today).sort((a, b) => (a.start ?? '99').localeCompare(b.start ?? '99'))
   const checkInWaiting = checkInDue(now, settings)
+  const headline = todayHeadline(late.length, dueToday.length)
+  const capacity = capacityCheck({ now, today, assignments, courses, hobbies, logs, gym: gymAll, settings })
   const rings = dailyRings({ today, focusSessions: focusAll, logs, gym: gymAll, sleep: sleepAll, settings })
   const firstFuture = classes.findIndex(({ meeting }) => minutesOfDay(meeting.start) > nowMin)
 
@@ -93,14 +97,13 @@ export function TodayPage() {
     <>
       <div className="pagehead">
         <p className="mono">{`${DAY_SHORT[d.getDay()]} · ${MONTH_SHORT[d.getMonth()]} ${d.getDate()}`}</p>
-        <h1>{dueToday.length === 0 ? 'Nothing due today.' : `${dueToday.length} due today.`}</h1>
-        {late.length > 0 && <p><span className="tag-overdue">Overdue</span> {late.map((a) => a.title).join(', ')}. Catch up when you can, or mark it done below.</p>}
+        <h1>{headline.title}{headline.also && <small className="h1-also"> {headline.also}</small>}</h1>
+        {late.length > 0 && <OverdueBanner items={late} now={now} />}
         <p className="sub">
           {!checkInWaiting && <>{settings.lastCheckIn === today ? 'Checked in for today. ' : ''}<button className="linkbtn" type="button" onClick={openCheckIn}>{settings.lastCheckIn === today ? 'Change it' : 'Log today in 30 seconds'}</button> · </>}
           <a href="#/school/voice">Speak a new assignment</a>
         </p>
       </div>
-      <ShortfallWarning shortfalls={plan.shortfalls} assignments={assignments} today={today} />
 
       <div className="bento">
         {checkInWaiting && (
@@ -150,6 +153,7 @@ export function TodayPage() {
           </div>
         </section>
 
+        <CushionTile result={capacity} today={today} />
         <RingsTile rings={rings} />
         <AcademyTile />
         <IntentionsTile intentions={intentions} today={today} weekStart={settings.weekStart} />

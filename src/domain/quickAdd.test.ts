@@ -53,6 +53,60 @@ describe('parseQuickAdd', () => {
   })
 })
 
+describe('parseQuickAdd: casual dates and titles', () => {
+  // today is Tuesday 2026-11-10
+  it('reads tomorrow in all its spellings, with or without "due", and drops it from the title', () => {
+    for (const w of ['tmrw', 'tmr', 'tmw', '2morrow', 'tomorrow', 'due tmrw', 'by tomorrow']) {
+      const r = parseQuickAdd(`chem worksheet ${w}`, today, courses)
+      expect(r, w).toMatchObject({ title: 'Chem worksheet', courseId: 'chem', dueDate: '2026-11-11' })
+    }
+  })
+
+  it('reads today and tonight', () => {
+    expect(parseQuickAdd('lit annotations tonight', today, courses)).toMatchObject({ dueDate: '2026-11-10', title: 'Annotations' })
+    expect(parseQuickAdd('finish lab today 5pm', today, courses)).toMatchObject({ dueDate: '2026-11-10', dueTime: '17:00', title: 'Finish lab' })
+  })
+
+  it('reads "next mon" as the Monday of next week and "next fri" as the Friday after this one', () => {
+    expect(parseQuickAdd('essay next mon', today, courses).dueDate).toBe('2026-11-16')
+    expect(parseQuickAdd('essay due next friday', today, courses).dueDate).toBe('2026-11-20')
+    expect(parseQuickAdd('essay next fri', today, courses).title).toBe('Essay')
+  })
+
+  it('reads "in 3 days" and "in a week"', () => {
+    expect(parseQuickAdd('poster in 3 days', today, courses)).toMatchObject({ dueDate: '2026-11-13', title: 'Poster' })
+    expect(parseQuickAdd('poster due in a week', today, courses).dueDate).toBe('2026-11-17')
+    expect(parseQuickAdd('poster in two weeks', today, courses).dueDate).toBe('2026-11-24')
+  })
+
+  it('reads a bare weekday only at the end, so "SAT prep" stays a title', () => {
+    expect(parseQuickAdd('math worksheet fri', today, courses)).toMatchObject({ dueDate: '2026-11-13', title: 'Math worksheet' })
+    const sat = parseQuickAdd('SAT prep book', today, courses)
+    expect(sat.title).toBe('SAT prep book')
+    expect(sat.dueDate).toBeUndefined()
+  })
+
+  it('reads dates without "due"', () => {
+    expect(parseQuickAdd('essay 11/18', today, courses).dueDate).toBe('2026-11-18')
+    expect(parseQuickAdd('read ch 8 nov 20', today, courses)).toMatchObject({ dueDate: '2026-11-20', title: 'Read ch 8' })
+  })
+
+  it('keeps the course word when the rest would mean nothing alone', () => {
+    expect(parseQuickAdd('chem quiz due fri', today, courses).title).toBe('Chem quiz')
+    expect(parseQuickAdd('chem lab report due fri', today, courses).title).toBe('Lab report')
+    expect(parseQuickAdd('chemistry', today, courses).title).toBe('Chemistry')
+  })
+
+  it('treats test review, quiz corrections and practice tests as homework, not the test', () => {
+    expect(parseQuickAdd('chem test review due thu', today, courses)).toMatchObject({ type: 'homework', priority: 2 })
+    expect(parseQuickAdd('quiz corrections', today, courses).type).toBe('homework')
+    expect(parseQuickAdd('practice test', today, courses).type).toBe('homework')
+    expect(parseQuickAdd('unit 5 test due fri', today, courses)).toMatchObject({ type: 'exam', priority: 3 })
+    expect(parseQuickAdd('chem quiz due fri', today, courses).type).toBe('quiz')
+    expect(parseQuickAdd('contest entry', today, courses).type).toBe('homework') // "test" inside a word
+  })
+})
+
 describe('quickAddWarnings', () => {
   const warn = (t: string) => quickAddWarnings(t, parseQuickAdd(t, today, courses), courses)
   it('says nothing when everything was understood', () => {

@@ -1,3 +1,5 @@
+import type { DayCapacity } from '../../domain/capacity'
+import { hoursMinutes } from '../../domain/health'
 import { useEffect, useRef } from 'react'
 import { DAY_SHORT, formatTime, fromLocalDate } from '../../domain/dates'
 import { minutesOf } from '../../domain/energy'
@@ -18,9 +20,11 @@ const clampMin = (m: number) => Math.min(Math.max(m, START_H * 60), END_H * 60)
  * (timed ones also get a thin tick at their due time),
  * and suggested study time appears as dashed ghost blocks at real free times. One tap plans one.
  */
-export function WeekTimeline({ days, today, now, courses, assignments, blocks, suggestions, settings, loadOf, maxLoad }: {
+export function WeekTimeline({ days, today, now, courses, assignments, blocks, suggestions, settings, loadOf, maxLoad, dayStatus }: {
   days: string[]; today: string; now: Date; courses: Course[]; assignments: Assignment[]; blocks: StudyBlock[]; suggestions: Suggestion[]; settings: Settings
   loadOf: (d: string) => number; maxLoad: number
+  /** "Can I get it all done?" per day, when known. */
+  dayStatus?: Map<string, DayCapacity>
 }) {
   const scroller = useRef<HTMLDivElement>(null)
   const courseOf = (a?: Assignment) => courses.find((c) => c.id === a?.courseId)
@@ -60,6 +64,7 @@ export function WeekTimeline({ days, today, now, courses, assignments, blocks, s
             <header className="thead">
               <span className="mono">{DAY_SHORT[fd.getDay()]}</span>
               <b className="wide">{fd.getDate()}</b>
+              {dayStatus?.get(d) && d >= today && <CapacityDot day={dayStatus.get(d)!} />}
               <i className="glow" role="img" aria-label={`About ${load} minutes of work`} style={{ opacity: load === 0 ? 0.12 : 0.35 + Math.min(1, load / maxLoad) * 0.65, width: `${30 + Math.min(1, load / maxLoad) * 70}%` }} />
             </header>
             <div className="tlane">
@@ -109,4 +114,12 @@ export function WeekTimeline({ days, today, now, courses, assignments, blocks, s
       })}
     </div>
   )
+}
+
+const CAP = { green: ['var(--accent-3)', 'Fits'], yellow: ['var(--accent)', 'Tight'], red: ['var(--warm)', 'Over capacity'] } as const
+
+function CapacityDot({ day }: { day: DayCapacity }) {
+  const [color, word] = CAP[day.status]
+  const text = `${word}: ${hoursMinutes(day.planned)} of work in ${hoursMinutes(day.free)} free`
+  return <i className="capdot" style={{ background: color }} title={text} role="img" aria-label={text} />
 }

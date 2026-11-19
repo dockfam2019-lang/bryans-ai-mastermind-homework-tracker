@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { fromLocalDate, MONTH_SHORT, addDays, formatHM } from '../../domain/dates'
 import { displayNameProblem } from '../../domain/academy'
-import { api, isJoined, setJoined, syncScores, type Board, type ClassInfo, type Config, type Me, type Person, type Standing } from '../../net/academy'
+import { api, isJoined, loadConfig, setJoined, syncScores, type Board, type ClassInfo, type Config, type Me, type Person, type Standing } from '../../net/academy'
 import { showToast } from '../../ui/toast'
 
 const SHARED = 'Your chosen name, your grade (optional), and four numbers for each week: XP, focus minutes, assignments finished on time, and your best current streak.'
@@ -17,7 +17,8 @@ export function AcademyTab() {
 
   const refresh = useCallback(async () => {
     try {
-      const [c, m] = await Promise.all([api<Config>('GET', '/config'), api<Me>('GET', '/me')])
+      const [c, m] = await Promise.all([loadConfig(), api<Me>('GET', '/me')])
+      if (!c) throw new Error('Could not reach the Academy server. Check your connection.')
       setConfig(c); setMe(m); setError(null)
       setJoined(!!m.joined)
     } catch (e) { setError(errText(e)) }
@@ -25,7 +26,7 @@ export function AcademyTab() {
   useEffect(() => { void refresh() }, [refresh])
 
   if (error) return <div className="bento"><section className="tile span-12" aria-label="Academy"><h2>Academy leaderboard</h2><p>{error}</p><button className="btn ghost" type="button" onClick={refresh}>Try again</button></section></div>
-  if (!config || !me) return <p className="sub">Loading…</p>
+  if (!config || !me) return <AcademySkeleton />
   if (!me.signedIn) return <SignIn config={config} onDone={refresh} />
   if (!me.joined) return <Join onDone={refresh} />
   return <Boards me={me} onChange={refresh} />
@@ -325,3 +326,15 @@ function Account({ me, onChange }: { me: Me; onChange: () => void }) {
   )
 }
 
+
+/** Shown instantly while the server answers, in the shape of the page it becomes. */
+function AcademySkeleton() {
+  return (
+    <div className="bento" aria-busy="true" aria-label="Loading the Academy leaderboard">
+      <section className="tile span-12 skeleton">
+        <h2>Academy leaderboard</h2>
+        <i className="bone wide-bone" /><i className="bone" /><i className="bone" /><i className="bone short-bone" />
+      </section>
+    </div>
+  )
+}

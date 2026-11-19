@@ -1,6 +1,8 @@
+import { capacityCheck, windowLabel } from '../../domain/capacity'
+import { hoursMinutes } from '../../domain/health'
 import { useEffect, useRef, useState } from 'react'
 import { repo } from '../../data'
-import { addDays, DAY_SHORT, formatTime, fromLocalDate, MONTH_SHORT, relativeDay, startOfWeek, toLocalDate, weekDates } from '../../domain/dates'
+import { addDays, DAY_SHORT, formatTime, fromLocalDate, MONTH_SHORT, relativeDay, relativeDayInline, startOfWeek, toLocalDate, weekDates } from '../../domain/dates'
 
 /** "Nov 8 – 14", or "Oct 30 – Nov 5" when the week crosses a month. */
 function weekLabel(start: string): string {
@@ -27,6 +29,9 @@ export function WeekPage({ tab }: { tab: string }) {
   const courses = useLive(() => repo.courses.all())
   const settings = useLive(() => repo.settings.get('main'))
   const blocks = useLive(() => repo.studyBlocks.all())
+  const hobbies = useLive(() => repo.hobbies.all())
+  const logs = useLive(() => repo.logs.all())
+  const gym = useLive(() => repo.gym.all())
   const live = usePlan()
   const [anchor, setAnchor] = useState(today) // any date inside the week or month being shown
   const [selected, setSelected] = useState<string | null>(null)
@@ -46,7 +51,9 @@ export function WeekPage({ tab }: { tab: string }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  if (!assignments || !courses || !settings || !blocks || !live) return null
+  if (!assignments || !courses || !settings || !blocks || !live || !hobbies || !logs || !gym) return null
+  const capacity = capacityCheck({ now, today, assignments, courses, hobbies, logs, gym, settings })
+  const dayStatus = new Map(capacity.days.map((d) => [d.date, d]))
   const weekStart = settings.weekStart
   const open = openAssignments(assignments)
   const courseOf = (a: Assignment): Course | undefined => courses.find((c) => c.id === a.courseId)
@@ -126,7 +133,10 @@ export function WeekPage({ tab }: { tab: string }) {
       {!plan && !month && (
         <>
           <OverdueBanner items={live.overdue} now={now} />
-          <WeekTimeline days={weeks[0]} today={today} now={now} courses={courses} assignments={assignments} blocks={blocks} suggestions={live.suggestions} settings={settings} loadOf={loadOf} maxLoad={maxLoad} />
+          {capacity.firstProblem
+            ? <p className="capacity-note" role="status"><i className="dot" style={{ background: 'var(--warm)' }} /> Over capacity: {capacity.firstProblem.titles.join(', ')} (due {relativeDayInline(capacity.firstProblem.dueDate, today)}) needs about {hoursMinutes(-capacity.firstProblem.cushion)} more than you have free {windowLabel(capacity.firstProblem.from, capacity.firstProblem.to, today)}.</p>
+            : capacity.cushions.length > 0 && <p className="capacity-note sub"><i className="dot" style={{ background: 'var(--accent-3)' }} /> Everything due in the next two weeks fits in your free time.</p>}
+          <WeekTimeline days={weeks[0]} today={today} now={now} courses={courses} assignments={assignments} blocks={blocks} suggestions={live.suggestions} settings={settings} loadOf={loadOf} maxLoad={maxLoad} dayStatus={dayStatus} />
         </>
       )}
 

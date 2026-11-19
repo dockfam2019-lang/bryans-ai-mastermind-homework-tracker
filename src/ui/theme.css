@@ -470,8 +470,9 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 @keyframes pr-spin { 0% { transform: scale(0.3) rotate(-30deg); } 60% { transform: scale(1.3) rotate(10deg); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .pr-celebrate, .pr-burst { animation: none; } }
 .stack i.g { background: var(--accent-3); }
-.sleepval { font: 0.58rem var(--font-mono); color: var(--muted); }
-.stackbar:has(.sleepval) { grid-template-rows: auto 1fr auto auto; }
+.sleeprow { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 4px; padding-top: 8px; border-top: 1px dashed var(--line); text-align: center; }
+.sleeprow span { font: 0.62rem var(--font-mono); color: var(--accent-3); }
+.sleeprow-label { font: 0.62rem var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 8px 0 0; }
 
 /* Academy */
 .academy-facts { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
@@ -512,3 +513,24 @@ button.gear:hover { background: var(--fill-strong); }
 .transcript .interim { color: var(--muted); }
 .voice .reqs { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
 .voice-type { display: grid; gap: 8px; }
+
+.h1-also { font-size: 0.45em; color: var(--muted); font-family: var(--font-body, inherit); letter-spacing: 0; }
+
+/* Loading placeholders */
+.skeleton { display: grid; gap: 10px; }
+.bone { display: block; height: 14px; border-radius: 7px; background: linear-gradient(90deg, var(--fill) 0%, var(--fill-strong) 50%, var(--fill) 100%); background-size: 200% 100%; animation: bone 1.4s ease-in-out infinite; }
+.bone.wide-bone { height: 22px; width: 60%; } .bone.short-bone { width: 40%; }
+@keyframes bone { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .bone { animation: none; } }
+
+/* Week chips stay inside their day */
+.tlane { min-width: 0; overflow: hidden; }
+.tlane > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.chip.due .tag-overdue { font-size: 0.68rem; }
+.mcell { min-width: 0; overflow: hidden; }
+.mchip { display: block; max-width: 100%; }
+
+/* Can I get it all done? */
+.capdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-left: 6px; vertical-align: middle; }
+.capacity-note { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; }
+.cushions .right { text-align: right; }

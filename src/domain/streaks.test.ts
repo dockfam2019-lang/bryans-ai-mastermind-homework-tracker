@@ -156,10 +156,12 @@ describe('date edge cases', () => {
 
 describe('weekProgress', () => {
   const logs = [log('2026-11-09', { durationMin: 30 }), log('2026-11-10', { durationMin: 45 }), log('2026-11-14')]
-  it('reports sessions, minutes and days for the current week', () => {
-    expect(weekProgress(hobby({ kind: 'perWeek', times: 4 }), logs, '2026-11-11', 0)).toEqual({ value: 3, target: 4, unit: 'sessions' })
-    expect(weekProgress(hobby({ kind: 'minutesPerWeek', minutes: 120 }), logs, '2026-11-11', 0)).toEqual({ value: 95, target: 120, unit: 'minutes' })
-    expect(weekProgress(hobby({ kind: 'weekdays', days: [1, 3, 5] }), logs, '2026-11-11', 0)).toEqual({ value: 3, target: 3, unit: 'days' })
-    expect(weekProgress(daily, logs, '2026-11-11', 0)).toEqual({ value: 3, target: 7, unit: 'days' })
+  it('reports sessions, minutes and days for the week so far, not counting days after today', () => {
+    // Nov 14 is after today (Nov 11), so it does not count yet
+    expect(weekProgress(hobby({ kind: 'perWeek', times: 4 }), logs, '2026-11-11', 0)).toEqual({ value: 2, target: 4, unit: 'sessions' })
+    expect(weekProgress(hobby({ kind: 'minutesPerWeek', minutes: 120 }), logs, '2026-11-11', 0)).toEqual({ value: 75, target: 120, unit: 'minutes' })
+    expect(weekProgress(hobby({ kind: 'weekdays', days: [1, 3, 5] }), logs, '2026-11-11', 0)).toEqual({ value: 2, target: 3, unit: 'days' })
+    expect(weekProgress(daily, logs, '2026-11-11', 0)).toEqual({ value: 2, target: 7, unit: 'days' })
+    expect(weekProgress(daily, logs, '2026-11-14', 0)).toEqual({ value: 3, target: 7, unit: 'days' })
   })
 })

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { cadenceLabel, heatCells, heatLevel, hobbyStats, makeLog, weeklyReview } from './hobbies'
+import { cadenceLabel, heatCells, heatLevel, hobbyStats, last7Label, makeLog, sessionCounts, thisWeekLabel, weeklyReview } from './hobbies'
+import { weekProgress } from './streaks'
 import type { Hobby, Log } from './types'
 
 const hobby: Hobby = { id: 'h', name: 'Guitar', icon: 'g', color: '#fff', cadence: { kind: 'perWeek', times: 2 }, createdAt: 0, updatedAt: 0 }
@@ -62,12 +63,12 @@ describe('weeklyReview', () => {
   it('says how this week compares to the one before, kindly', () => {
     // the last 7 days (Nov 5 to 11) hold 6 logs; the 7 days before (Oct 29 to Nov 4) hold none
     const logs = mk('2026-11-05', '2026-11-06', '2026-11-08', '2026-11-09', '2026-11-10', '2026-11-11')
-    expect(weeklyReview('Guitar', logs, 'h', '2026-11-11')).toBe('Guitar: 6 sessions in the last 7 days, 6 more than the 7 days before.')
+    expect(weeklyReview('Guitar', logs, 'h', '2026-11-11')).toBe('Guitar: 6 sessions in the last 7 days (Thu to today), 6 more than the 7 days before.')
   })
   it('handles fewer, equal, zero this week and nothing at all', () => {
     const base = mk('2026-10-30', '2026-10-31', '2026-11-01') // previous window: 3
-    expect(weeklyReview('Guitar', [...base, ...mk('2026-11-06')], 'h', '2026-11-11')).toBe('Guitar: 1 session in the last 7 days, 2 fewer than the 7 days before. A lighter week is fine.')
-    expect(weeklyReview('Guitar', [...base, ...mk('2026-11-06', '2026-11-07', '2026-11-08')], 'h', '2026-11-11')).toBe('Guitar: 3 sessions in the last 7 days, the same as the 7 days before.')
+    expect(weeklyReview('Guitar', [...base, ...mk('2026-11-06')], 'h', '2026-11-11')).toBe('Guitar: 1 session in the last 7 days (Thu to today), 2 fewer than the 7 days before. A lighter week is fine.')
+    expect(weeklyReview('Guitar', [...base, ...mk('2026-11-06', '2026-11-07', '2026-11-08')], 'h', '2026-11-11')).toBe('Guitar: 3 sessions in the last 7 days (Thu to today), the same as the 7 days before.')
     expect(weeklyReview('Guitar', base, 'h', '2026-11-11')).toContain('no sessions in the last 7 days')
     expect(weeklyReview('Guitar', [], 'h', '2026-11-11')).toContain('no sessions in the last two weeks')
   })
@@ -84,5 +85,22 @@ describe('heat map', () => {
   })
   it('maps minutes to levels', () => {
     expect([0, 10, 20, 39, 40, 69, 70, 200].map(heatLevel)).toEqual([0, 1, 2, 2, 3, 3, 4, 4])
+  })
+})
+
+describe('one count everywhere', () => {
+  const log = (localDate: string) => ({ id: localDate + Math.random(), createdAt: 0, updatedAt: 0, hobbyId: 'h', localDate, at: 0 })
+  const hobby = { id: 'h', name: 'Guitar', icon: '', color: '', createdAt: 0, updatedAt: 0, cadence: { kind: 'perWeek' as const, times: 4 } }
+  it('the weekly goal and the session counts agree, and neither counts days after today', () => {
+    // Wednesday Nov 11 2026; the week started Sunday Nov 8; one log is dated Friday (in the future)
+    const logs = ['2026-11-05', '2026-11-08', '2026-11-10', '2026-11-11', '2026-11-13'].map(log)
+    const c = sessionCounts(logs, 'h', '2026-11-11', 0)
+    expect(weekProgress(hobby, logs, '2026-11-11', 0).value).toBe(c.thisWeek)
+    expect(c).toEqual({ last7: 4, prev7: 0, thisWeek: 3 })
+  })
+  it('names each window', () => {
+    expect(last7Label('2026-11-11')).toBe('Thu to today')
+    expect(thisWeekLabel(0)).toBe('Sun to today')
+    expect(thisWeekLabel(1)).toBe('Mon to today')
   })
 })

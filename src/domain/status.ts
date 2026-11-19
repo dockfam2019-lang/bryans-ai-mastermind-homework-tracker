@@ -32,3 +32,10 @@ export function bucketize(all: Assignment[], now: Date): Buckets {
   out.overdue.sort(byDue); out.dueToday.sort(byDue); out.upcoming.sort(byDue)
   return out
 }
+
+/** Today's headline. Overdue work comes first, because "Nothing due today" hides it. */
+export function todayHeadline(overdue: number, dueToday: number): { title: string; also?: string } {
+  const things = (n: number) => `${n} ${n === 1 ? 'thing' : 'things'}`
+  if (overdue > 0) return { title: `${things(overdue)} overdue.`, also: dueToday > 0 ? `and ${dueToday} due today` : undefined }
+  return { title: dueToday === 0 ? 'Nothing due today.' : `${dueToday} due today.` }
+}

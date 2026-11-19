@@ -15,6 +15,7 @@ import { burnoutHint, moodTrend, WELLBEING_NOTE } from '../../domain/wellbeing'
 import { showToast } from '../../ui/toast'
 import { PulseChart } from '../today/PulseChart'
 import { AcademyTab } from './AcademyTab'
+import { useAcademyAvailable } from '../../net/academy'
 import { GameTab } from './GameTab'
 import { downloadBlob, renderRecapPng } from './recapImage'
 import { useInsightsData, type InsightsData } from './useInsightsData'
@@ -24,6 +25,7 @@ const hm = formatHM
 
 export function InsightsPage({ tab }: { tab: string }) {
   const d = useInsightsData()
+  const academy = useAcademyAvailable()
   if (!d) return null
   const showGame = d.settings.gameEnabled
   return (
@@ -35,9 +37,9 @@ export function InsightsPage({ tab }: { tab: string }) {
       <nav className="tabs" aria-label="Insights sections">
         <a href="#/insights" aria-current={tab === '' ? 'page' : undefined}>Overview</a>
         {showGame && <a href="#/insights/game" aria-current={tab === 'game' ? 'page' : undefined}>Game</a>}
-        <a href="#/insights/academy" aria-current={tab === 'academy' ? 'page' : undefined}>Academy</a>
+        {academy && <a href="#/insights/academy" aria-current={tab === 'academy' ? 'page' : undefined}>Academy</a>}
       </nav>
-      {tab === 'academy' ? <AcademyTab /> : tab === 'game' && showGame ? <GameTab game={d.game} /> : <Overview d={d} />}
+      {tab === 'academy' && academy ? <AcademyTab /> : tab === 'game' && showGame ? <GameTab game={d.game} /> : <Overview d={d} />}
     </>
   )
 }
@@ -104,14 +106,20 @@ function Overview({ d }: { d: InsightsData }) {
                   <i className="s" style={{ height: `${(x.schoolMin / maxDay) * 100}%` }} />
                 </div>
                 <span className="mono">{DAY_SHORT[new Date(x.date + 'T00:00:00').getDay()][0]}</span>
-                {anySleep && <span className="sleepval">{x.sleepMin ? hoursMinutes(x.sleepMin) : '·'}</span>}
               </div>
             )
           })}
         </div>
+        {anySleep && (
+          <>
+            <p className="sleeprow-label" id="sleeprow-label">☾ Sleep the night before (not part of the bars)</p>
+            <div className="sleeprow" role="img" aria-labelledby="sleeprow-label">
+              {days.map((x) => <span key={x.date} title={x.sleepMin ? `${x.date}: slept ${hoursMinutes(x.sleepMin)}` : `${x.date}: not logged`}>{x.sleepMin ? hoursMinutes(x.sleepMin) : '–'}</span>)}
+            </div>
+          </>
+        )}
         <p className="sub">
           <i className="dot" style={{ background: 'var(--accent-2)' }} />School {hm(days.reduce((s, x) => s + x.schoolMin, 0))} · <i className="dot" style={{ background: 'var(--accent)' }} />Hobbies {hm(days.reduce((s, x) => s + x.hobbyMin, 0))} · <i className="dot" style={{ background: 'var(--accent-3)' }} />Gym {hm(days.reduce((s, x) => s + (x.gymMin ?? 0), 0))}
-          {anySleep && <> · Sleep row shows the night before each day</>}
         </p>
         <p>{nudge.message}</p>
       </section>

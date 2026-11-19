@@ -122,11 +122,17 @@ export interface Progress {
   unit: 'sessions' | 'minutes' | 'days'
 }
 
-/** How far along the current week is. */
+/** One hobby's logs from `from` to `to`, never past today. Every session count in the app goes through this. */
+export function logsInWindow(logs: Log[], hobbyId: string, from: LocalDate, to: LocalDate, today: LocalDate): Log[] {
+  const end = to < today ? to : today
+  return logs.filter((l) => l.hobbyId === hobbyId && l.localDate >= from && l.localDate <= end)
+}
+
+/** How far along the current week is (start of week to today). */
 export function weekProgress(hobby: Hobby, logs: Log[], today: LocalDate, weekStart: 0 | 1): Progress {
   const ws = startOfWeek(today, weekStart)
   const we = addDays(ws, 6)
-  const inWeek = logs.filter((l) => l.hobbyId === hobby.id && l.localDate >= ws && l.localDate <= we)
+  const inWeek = logsInWindow(logs, hobby.id, ws, we, today)
   switch (hobby.cadence.kind) {
     case 'perWeek': return { value: inWeek.length, target: hobby.cadence.times, unit: 'sessions' }
     case 'minutesPerWeek': return { value: inWeek.reduce((s, l) => s + sessionMinutes(l), 0), target: hobby.cadence.minutes, unit: 'minutes' }

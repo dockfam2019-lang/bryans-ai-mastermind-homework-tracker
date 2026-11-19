@@ -1,5 +1,6 @@
 // Talks to the Academy API (same site, /api). Nothing is sent unless the person has joined:
 // the "joined" flag below is only set after they opt in, and cleared when they leave or sign out.
+import { useEffect, useState } from 'react'
 import { repo } from '../data'
 import { academyWeek, weeklyScore, type WeeklyScore } from '../domain/academy'
 import { addDays, toLocalDate, weekday } from '../domain/dates'
@@ -91,4 +92,31 @@ export function syncScores(force = false): Promise<void> {
     }
   })()
   return running
+}
+
+// ---------- is the Academy switched on? ----------
+
+const CONFIG_CACHE = 'studyboard-academy-config'
+let configRequest: Promise<Config | null> | null = null
+
+function cachedConfig(): Config | null {
+  try { return JSON.parse(localStorage.getItem(CONFIG_CACHE) ?? 'null') } catch { return null }
+}
+
+/** The server's sign-in settings, fetched once per visit and remembered so the next visit knows at once. */
+export function loadConfig(): Promise<Config | null> {
+  configRequest ??= api<Config>('GET', '/config').then((c) => {
+    try { localStorage.setItem(CONFIG_CACHE, JSON.stringify(c)) } catch { /* ignore */ }
+    return c
+  }).catch(() => cachedConfig())
+  return configRequest
+}
+
+export const academyAvailable = (c: Config | null) => !!(c && (c.googleClientId || c.devLogin)) || isJoined()
+
+/** True once sign-in is set up on the server (or this device already joined). Starts from the last known answer. */
+export function useAcademyAvailable(): boolean {
+  const [on, setOn] = useState(() => academyAvailable(cachedConfig()))
+  useEffect(() => { let alive = true; void loadConfig().then((c) => { if (alive) setOn(academyAvailable(c)) }); return () => { alive = false } }, [])
+  return on
 }

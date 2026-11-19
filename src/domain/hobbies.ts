@@ -1,5 +1,5 @@
-import { addDays, DAY_SHORT, startOfWeek, toLocalDate } from './dates'
-import { computeStreak, sessionMinutes } from './streaks'
+import { addDays, DAY_SHORT, fromLocalDate, startOfWeek, toLocalDate } from './dates'
+import { computeStreak, logsInWindow, sessionMinutes } from './streaks'
 import type { Cadence, Hobby, LocalDate, Log, Pause } from './types'
 
 export function cadenceLabel(c: Cadence): string {
@@ -69,20 +69,25 @@ export interface SessionCounts {
 
 /** The single source for hobby session counts, so every screen agrees. */
 export function sessionCounts(logs: Log[], hobbyId: string, today: LocalDate, weekStart: 0 | 1 = 0): SessionCounts {
-  const mine = logs.filter((l) => l.hobbyId === hobbyId && l.localDate <= today)
-  const count = (from: LocalDate, to: LocalDate) => mine.filter((l) => l.localDate >= from && l.localDate <= to).length
+  const count = (from: LocalDate, to: LocalDate) => logsInWindow(logs, hobbyId, from, to, today).length
   return { last7: count(addDays(today, -6), today), prev7: count(addDays(today, -13), addDays(today, -7)), thisWeek: count(startOfWeek(today, weekStart), today) }
 }
 
 /** One calm sentence comparing the last 7 days with the 7 days before. Never scolds. */
+/** "Wed to today": names the rolling 7-day window so it is never confused with "this week". */
+export const last7Label = (today: LocalDate) => `${DAY_SHORT[fromLocalDate(addDays(today, -6)).getDay()]} to today`
+/** "Sun to today": the calendar week so far. */
+export const thisWeekLabel = (weekStart: 0 | 1) => `${weekStart === 1 ? 'Mon' : 'Sun'} to today`
+
 export function weeklyReview(name: string, logs: Log[], hobbyId: string, today: LocalDate): string {
   const { last7: now, prev7: before } = sessionCounts(logs, hobbyId, today)
-  const times = (n: number) => `${n} ${n === 1 ? 'session' : 'sessions'}`
+  const times = (n: number) => `${n} ${n === 1 ? 'session' : 'sessions'} in the last 7 days (${last7Label(today)})`
   if (now === 0 && before === 0) return `${name}: no sessions in the last two weeks. Whenever you are ready, one short one is enough.`
-  if (now === 0) return `${name}: no sessions in the last 7 days. The 7 days before, you did ${times(before)}. One short session restarts the rhythm.`
-  if (now > before) return `${name}: ${times(now)} in the last 7 days, ${now - before} more than the 7 days before.`
-  if (now < before) return `${name}: ${times(now)} in the last 7 days, ${before - now} fewer than the 7 days before. A lighter week is fine.`
-  return `${name}: ${times(now)} in the last 7 days, the same as the 7 days before.`
+  const plain = (n: number) => `${n} ${n === 1 ? 'session' : 'sessions'}`
+  if (now === 0) return `${name}: no sessions in the last 7 days (${last7Label(today)}). The 7 days before, you did ${plain(before)}. One short session restarts the rhythm.`
+  if (now > before) return `${name}: ${times(now)}, ${now - before} more than the 7 days before.`
+  if (now < before) return `${name}: ${times(now)}, ${before - now} fewer than the 7 days before. A lighter week is fine.`
+  return `${name}: ${times(now)}, the same as the 7 days before.`
 }
 
 export interface HeatCell {

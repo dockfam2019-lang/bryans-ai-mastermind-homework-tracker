@@ -25,6 +25,8 @@ const ALIASES: Record<string, string[]> = {
 }
 
 const pad = (n: number) => String(n).padStart(2, '0')
+/** Words that make no sense as a title by themselves, so a course word in front of them is kept. */
+const GENERIC = new Set(['worksheet', 'homework', 'hw', 'problems', 'questions', 'assignment', 'quiz', 'test', 'exam', 'essay', 'reading', 'lab', 'project', 'review', 'notes', 'packet', 'final', 'midterm', 'paper', 'report'])
 
 function parseTime(s: string): TimeOfDay | undefined {
   const m = s.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i)
@@ -51,35 +53,54 @@ export function parseQuickAdd(input: string, today: LocalDate, courses: Course[]
     text = text.replace(est[0], ' ')
   }
 
-  // due date (+ optional time): "due fri 9am", "by tomorrow", "due 11/18", "due nov 18 3pm"
-  const named = text.match(new RegExp(String.raw`\b(?:due|by)\s+(today|tonight|tomorrow|tmrw|sun|mon|tue|wed|thu|fri|sat)[a-z]*` + TIME_PART, 'i'))
-  const slash = text.match(new RegExp(String.raw`\b(?:due|by)\s+(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?` + TIME_PART, 'i'))
-  const monthName = text.match(new RegExp(String.raw`\b(?:due|by)\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?` + TIME_PART, 'i'))
+  // due date (+ optional time). "due"/"by"/"on" is optional for words that can only be dates:
+  // today, tonight, tomorrow (tmrw, tmr, 2morrow…), "next mon", "in 3 days", 11/18, nov 18.
+  // A bare weekday counts only with due/by/on or at the very end ("worksheet fri"), so "SAT prep" stays a title.
+  const LEAD = String.raw`(?:\b(?:due|by|on)\s+)`
+  const REL = String.raw`(today|tonight|tomorrow|tmrw|tmr|tmw|tomo|2morrow|2moro|2morow)\b`
+  const WEEKDAY = String.raw`(sun|mon|tue|wed|thu|fri|sat)[a-z]*`
+  const rel = text.match(new RegExp(LEAD + '?' + String.raw`\b` + REL + TIME_PART, 'i'))
+  const nextDay = text.match(new RegExp(LEAD + '?' + String.raw`\bnext\s+` + WEEKDAY + String.raw`\b` + TIME_PART, 'i'))
+  const inDays = text.match(new RegExp(LEAD + '?' + String.raw`\bin\s+(\d+|a|an|one|two|three|four|five|six|seven)\s+(days?|weeks?)\b` + TIME_PART, 'i'))
+  const dueDay = text.match(new RegExp(LEAD + String.raw`(?:this\s+)?\b` + WEEKDAY + String.raw`\b` + TIME_PART, 'i'))
+  const endDay = text.match(new RegExp(String.raw`\s` + WEEKDAY + TIME_PART + String.raw`\s*$`, 'i'))
+  const slash = text.match(new RegExp(LEAD + '?' + String.raw`\b(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?\b` + TIME_PART, 'i'))
+  const monthName = text.match(new RegExp(LEAD + '?' + String.raw`\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b` + TIME_PART, 'i'))
+  const upcoming = (w: string) => { const diff = (DAYS.indexOf(w.slice(0, 3).toLowerCase()) - weekday(today) + 7) % 7; return addDays(today, diff === 0 ? 7 : diff) }
+  const NUM: Record<string, number> = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7 }
+  const take = (m: RegExpMatchArray, date: LocalDate, time?: string) => {
+    result.dueDate = date
+    if (time) result.dueTime = parseTime(time)
+    text = text.replace(m[0], ' ')
+  }
 
-  if (named) {
-    const w = named[1].toLowerCase()
-    if (w === 'today' || w === 'tonight') result.dueDate = today
-    else if (w === 'tomorrow' || w === 'tmrw') result.dueDate = addDays(today, 1)
-    else {
-      const diff = (DAYS.indexOf(w.slice(0, 3)) - weekday(today) + 7) % 7
-      result.dueDate = addDays(today, diff === 0 ? 7 : diff)
-    }
-    if (named[2]) result.dueTime = parseTime(named[2])
-    text = text.replace(named[0], ' ')
+  if (rel) {
+    const w = rel[1].toLowerCase()
+    take(rel, w === 'today' || w === 'tonight' ? today : addDays(today, 1), rel[2])
+  } else if (nextDay) {
+    // "next fri" is the Friday of next week: this week's Friday plus 7 if it is still in this week (weeks start Monday)
+    const soon = upcoming(nextDay[1])
+    const daysToSunday = (7 - weekday(today)) % 7
+    take(nextDay, fromLocalDate(soon) <= fromLocalDate(addDays(today, daysToSunday)) ? addDays(soon, 7) : soon, nextDay[2])
+  } else if (inDays) {
+    const n = Number(inDays[1]) || NUM[inDays[1].toLowerCase()] || 1
+    take(inDays, addDays(today, n * (inDays[2].toLowerCase().startsWith('week') ? 7 : 1)), inDays[3])
+  } else if (dueDay ?? endDay) {
+    const m = (dueDay ?? endDay)!
+    take(m, upcoming(m[1]), m[2])
   } else if (slash || monthName) {
     const m = (slash ?? monthName)!
     const month = slash ? Number(m[1]) : MONTHS.indexOf(m[1].toLowerCase().slice(0, 3)) + 1
-    const day = slash ? Number(m[2]) : Number(m[2])
+    const day = Number(m[2])
     const todayYear = fromLocalDate(today).getFullYear()
     let year = slash && m[3] ? Number(m[3]) : todayYear
     if (year < 100) year += 2000
     let candidate = toLocalDate(new Date(year, month - 1, day))
     if (!(slash && m[3]) && candidate < today) candidate = toLocalDate(new Date(year + 1, month - 1, day))
-    result.dueDate = candidate
-    const timeText = slash ? m[4] : m[3]
-    if (timeText) result.dueTime = parseTime(timeText)
-    text = text.replace(m[0], ' ')
+    take(m, candidate, slash ? m[4] : m[3])
   }
+  // a stray "due" or "by" left over at the end is not part of the title
+  text = text.replace(/\s(?:due|by|on)\s*$/i, ' ')
 
   // course: first word that names or abbreviates a known course
   const words = text.trim().split(/\s+/).filter(Boolean)
@@ -90,12 +111,17 @@ export function parseQuickAdd(input: string, today: LocalDate, courses: Course[]
   if (courseWord >= 0) {
     const lw = words[courseWord].toLowerCase().replace(/[^a-z]/g, '')
     result.courseId = courses.find((c) => matchesCourse(lw, c))?.id
-    if (courseWord === 0) words.splice(0, 1)
+    // drop a leading course word, unless what is left would mean nothing on its own ("chem worksheet" stays)
+    const rest = words.slice(1)
+    if (courseWord === 0 && !(rest.length === 0 || (rest.length === 1 && GENERIC.has(rest[0].toLowerCase())))) words.splice(0, 1)
   }
 
   const body = words.join(' ')
-  if (/\bquiz\b/i.test(body)) result.type = 'quiz'
-  else if (/\b(exam|final|midterm|test)\b/i.test(body)) result.type = 'exam'
+  // "test review", "quiz corrections" and "practice test" are homework, not the test itself
+  const NOT_THE_TEST = String.raw`(?!\s+(?:review|prep|corrections?|practice|study|guide|retake\s+form))`
+  const isTest = (w: string) => new RegExp(String.raw`(?<!(?:practice|study|review|prep)\s)\b(?:${w})\b` + NOT_THE_TEST, 'i').test(body)
+  if (isTest('quiz')) result.type = 'quiz'
+  else if (isTest('exam|final|midterm|test')) result.type = 'exam'
   else if (/^\s*read\b|\breading\b/i.test(body)) result.type = 'reading'
   else if (/\b(project|essay|report|paper|lab)\b/i.test(body)) result.type = 'project'
   if (result.type === 'quiz' || result.type === 'exam') result.priority = 3

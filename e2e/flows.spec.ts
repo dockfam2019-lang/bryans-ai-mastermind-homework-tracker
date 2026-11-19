@@ -60,7 +60,7 @@ test.describe('school', () => {
     await page.getByRole('link', { name: /Inbox/ }).click()
     await page.getByRole('button', { name: 'Sort' }).click()
     const dialog = page.getByRole('dialog', { name: 'New assignment' })
-    await expect(dialog.getByLabel('Title')).toHaveValue('Worksheet')
+    await expect(dialog.getByLabel('Title')).toHaveValue('Chem worksheet')
     await dialog.getByRole('button', { name: 'Save' }).click()
     await expect(page.getByText('Your inbox is empty.')).toBeVisible()
   })
@@ -77,7 +77,7 @@ test.describe('school', () => {
     await dialog.getByLabel('Assignments').fill('bio lab due fri 9am ~60m\nbio quiz due nov 20')
     await dialog.getByRole('button', { name: 'Finish' }).click()
     await expect(page.getByRole('status')).toContainText('1 course, 2 assignments')
-    await expect(page.getByRole('button', { name: /^Lab/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Bio lab/ })).toBeVisible()
   })
 
   test('grades: enter a score and see the average change', async ({ page }) => {
@@ -256,10 +256,11 @@ test.describe('insights and settings', () => {
   })
 })
 
-test('names work that will not fit before it is due, on Plan and Today', async ({ page }) => {
+test('Plan names work that will not fit in the daily study time; Today shows only the free-time check', async ({ page }) => {
   await openApp(page, '#/week/plan')
   await page.getByLabel('Time set aside per day (minutes)').fill('30')
-  await expect(page.getByRole('status').filter({ hasText: 'won’t fit before' }).first()).toContainText('Raise today’s time or start now.')
+  await expect(page.getByRole('status').filter({ hasText: 'won’t fit before' }).first()).toContainText('in the 30m a day you set aside for study')
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Today' }).click()
-  await expect(page.getByText('won’t fit before').first()).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Can I get it all done?' })).toBeVisible()
+  await expect(page.getByText('won’t fit before')).toHaveCount(0)
 })

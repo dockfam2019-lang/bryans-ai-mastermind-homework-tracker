@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bucketize, itemStatus } from './status'
+import { bucketize, itemStatus, todayHeadline } from './status'
 import type { Assignment } from './types'
 
 const mk = (id: string, dueDate: string, dueTime?: string, status: Assignment['status'] = 'todo'): Assignment => ({
@@ -30,5 +30,14 @@ describe('bucketize', () => {
     expect(b.dueToday.map((a) => a.id)).toEqual(['tonight'])
     expect(b.upcoming.map((a) => a.id)).toEqual(['later'])
     expect(b.done.map((a) => a.id)).toEqual(['x'])
+  })
+})
+
+describe('todayHeadline', () => {
+  it('leads with overdue work and mentions what is due today', () => {
+    expect(todayHeadline(0, 0)).toEqual({ title: 'Nothing due today.' })
+    expect(todayHeadline(0, 2)).toEqual({ title: '2 due today.' })
+    expect(todayHeadline(1, 0)).toEqual({ title: '1 thing overdue.' })
+    expect(todayHeadline(3, 1)).toEqual({ title: '3 things overdue.', also: 'and 1 due today' })
   })
 })

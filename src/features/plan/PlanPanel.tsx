@@ -80,7 +80,7 @@ export function PlanPanel() {
           <b>Heads up.</b> {overloaded.slice(0, 3).map((d) => `${relativeDay(d.date, today)} looks heavy (about ${formatHM(d.needed)} of work, ${formatHM(d.capacity)} set aside)`).join('; ')}. Consider starting earlier or setting aside more time.
         </div>
       )}
-      <ShortfallWarning shortfalls={shortfalls} assignments={assignments} today={today} />
+      <ShortfallWarning shortfalls={shortfalls} assignments={assignments} today={today} perDay={perDay} />
       {saved.length === 0 && suggestions.length === 0 && (
         <div className="empty"><p>Nothing to plan.</p><p className="sub">Add assignments with an estimate and suggestions appear here, on Week and on Today.</p></div>
       )}

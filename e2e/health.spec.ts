@@ -66,7 +66,7 @@ test.describe('gym', () => {
     await openApp(page, '#/insights')
     const balance = page.getByRole('region', { name: 'Balance of school, hobbies, gym and sleep' })
     await expect(balance).toContainText('Gym')
-    await expect(balance).toContainText('Sleep row shows the night before each day')
+    await expect(balance).toContainText('Sleep the night before (not part of the bars)')
     await expect(page.getByRole('region', { name: 'Sleep and your days' })).toBeVisible()
   })
 })

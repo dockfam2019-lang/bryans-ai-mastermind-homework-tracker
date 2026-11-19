@@ -1,4 +1,5 @@
 import { computeStreak, weekProgress } from '../../domain/streaks'
+import { last7Label, sessionCounts, thisWeekLabel } from '../../domain/hobbies'
 import type { Hobby, Log, Pause } from '../../domain/types'
 import { checkIn } from './actions'
 
@@ -15,7 +16,7 @@ export function HabitsTile({ hobbies, logs, pauses, today, weekStart }: { hobbie
           return (
             <li key={h.id}>
               <i className="dot big" style={{ background: h.color }} />
-              <span className="title"><b><a href={`#/life/${h.id}`}>{h.name}</a></b><span className="sub">{p.value} of {p.target} {p.unit} this week (since {weekStart === 1 ? 'Mon' : 'Sun'}) · {streak.current} {streak.unit}{streak.current === 1 ? '' : 's'} streak</span></span>
+              <span className="title"><b><a href={`#/life/${h.id}`}>{h.name}</a></b><span className="sub">{p.value} of {p.target} {p.unit} this week ({thisWeekLabel(weekStart)}) · {sessionCounts(logs, h.id, today, weekStart).last7} in the last 7 days ({last7Label(today)}) · {streak.current} {streak.unit}{streak.current === 1 ? '' : 's'} streak</span></span>
               <button className="btn" type="button" onClick={() => checkIn(h)}>{done ? 'Log another' : 'Check in'}</button>
             </li>
           )
