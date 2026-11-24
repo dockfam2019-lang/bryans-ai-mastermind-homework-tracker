@@ -1,3 +1,4 @@
+import { MY_CLASSES } from '../data/myClasses'
 import { describe, expect, it } from 'vitest'
 import { parseQuickAdd, quickAddWarnings } from './quickAdd'
 import type { Course } from './types'
@@ -119,3 +120,15 @@ describe('quickAddWarnings', () => {
   })
 })
 
+
+describe('real Centennial class names', () => {
+  const real = MY_CLASSES.map((c, i) => ({ ...c, id: 'r' + i, createdAt: 0, updatedAt: 0 }))
+  const nameFor = (line: string) => real.find((c) => c.id === parseQuickAdd(line, '2026-11-24', real).courseId)?.name
+  it('matches short nicknames, including a two-letter whole word', () => {
+    expect(nameFor('history ch 9 due mon')).toBe('American History')
+    expect(nameFor('church history reading due thu')).toBe('Church History')
+    expect(nameFor('lit milton essay due thu')).toBe('Senior Literature')
+    expect(nameFor('ai project due tue')).toBe('AI Mastermind')
+    expect(nameFor('finance worksheet due wed')).toBe('Senior Finance')
+  })
+})

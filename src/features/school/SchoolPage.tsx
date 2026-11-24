@@ -15,6 +15,11 @@ import { InboxPanel } from './InboxPanel'
 import { QuickAdd } from './QuickAdd'
 import { VoicePanel } from './VoicePanel'
 import { SetupWizard } from './SetupWizard'
+import { ClassWeek } from './ClassWeek'
+import { loadMyClasses } from '../../data/myClasses'
+import { showToast } from '../../ui/toast'
+
+const SAMPLE_COURSES = ['Algebra II', 'Chemistry', 'AP Lit']
 
 const TABS = [
   { id: '', label: 'Assignments' },
@@ -44,6 +49,7 @@ export function SchoolPage({ tab }: { tab: string }) {
   const [fromInbox, setFromInbox] = useState<InboxItem | null>(null)
   const [wizard, setWizard] = useState(false)
   const [syllabus, setSyllabus] = useState(false)
+  const [courseFilter, setCourseFilter] = useState('')
 
   // "n" anywhere opens a new assignment
   useEffect(() => {
@@ -54,6 +60,13 @@ export function SchoolPage({ tab }: { tab: string }) {
 
   if (!assignments || !courses || !inbox || !scales || !attendance || !notes || !reading || !settings || !decks || !cards) return null
   const pendingInbox = inbox.filter((i) => !i.sorted).length
+  const onSample = courses.some((c) => SAMPLE_COURSES.includes(c.name))
+
+  async function swapToMine() {
+    const before = await loadMyClasses(repo)
+    setCourseFilter('')
+    showToast('Your 8 Centennial classes are in. Sample data removed.', { actionLabel: 'Undo', onAction: () => void repo.importAll(before), ms: 15000 })
+  }
 
   function closeForm() {
     // an inbox item is marked sorted only once its assignment was actually saved
@@ -84,6 +97,13 @@ export function SchoolPage({ tab }: { tab: string }) {
         <button className="btn" type="button" onClick={() => setDraft({ title: '' })}>New assignment</button>
       </nav>
 
+      {onSample && tab === '' && (
+        <div className="warn" style={{ marginBottom: 20, display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+          <span style={{ flex: '1 1 240px' }}><b>These are sample classes.</b> Swap them for your real Centennial schedule: American History, Choir, Senior Leadership, AI Mastermind, Art Appreciation, Senior Finance, Senior Literature and Church History.</span>
+          <button className="btn" type="button" onClick={swapToMine}>Use my classes</button>
+        </div>
+      )}
+
       {courses.length === 0 && tab === '' && (
         <div className="empty" style={{ marginBottom: 20 }}>
           <p><b>Start here.</b> Add your classes first so assignments have somewhere to live.</p>
@@ -94,7 +114,8 @@ export function SchoolPage({ tab }: { tab: string }) {
       {tab === '' && (
         <>
           <QuickAdd courses={courses} today={today} onNeedsForm={(d) => setDraft(d)} />
-          <AssignmentList assignments={assignments} courses={courses} now={now} today={today} onEdit={(a: Assignment) => setDraft(a)} />
+          <ClassWeek courses={courses} assignments={assignments} now={now} today={today} selected={courseFilter} onSelect={setCourseFilter} />
+          <AssignmentList assignments={assignments} courses={courses} now={now} today={today} onEdit={(a: Assignment) => setDraft(a)} courseId={courseFilter} onCourse={setCourseFilter} />
         </>
       )}
       {tab === 'voice' && <VoicePanel courses={courses} today={today} aiEnabled={settings.aiEnabled} onEdit={(a) => setDraft(a)} />}

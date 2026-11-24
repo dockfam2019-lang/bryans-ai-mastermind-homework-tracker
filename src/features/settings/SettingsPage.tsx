@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { repo } from '../../data'
 import { DEFAULT_SETTINGS, seedSample } from '../../data/seed'
+import { loadMyClasses } from '../../data/myClasses'
+import { showToast } from '../../ui/toast'
 import { toLocalDate } from '../../domain/dates'
 import type { ThemeSetting } from '../../domain/types'
 import { useLive } from '../../ui/hooks'
@@ -33,6 +35,12 @@ export function SettingsPage() {
     await repo.clearAll()
     await seedSample(repo, toLocalDate(new Date()))
     setBusy(false)
+  }
+  async function myClasses() {
+    setBusy(true)
+    const before = await loadMyClasses(repo)
+    setBusy(false)
+    showToast('Your 8 Centennial classes are in. Everything else was cleared.', { actionLabel: 'Undo', onAction: () => void repo.importAll(before), ms: 15000 })
   }
   async function clearAll() {
     setBusy(true)
@@ -93,6 +101,7 @@ export function SettingsPage() {
         <DataTools />
         <div className="field">
           <span className="mono">Data</span>
+          <button className="btn ghost" type="button" disabled={busy} onClick={myClasses}>Start fresh with my Centennial classes</button>
           <button className="btn ghost" type="button" disabled={busy} onClick={loadSample}>Reload sample data</button>
           {confirming ? (
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

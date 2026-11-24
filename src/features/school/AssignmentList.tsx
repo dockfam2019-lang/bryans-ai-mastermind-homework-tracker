@@ -11,15 +11,17 @@ function toggle(a: Assignment) {
   return repo.assignments.put(a.status === 'done' ? { ...a, status: 'todo', completedAt: undefined } : { ...a, status: 'done', progress: 1, completedAt: Date.now() })
 }
 
-export function AssignmentList({ assignments, courses, now, today, onEdit }: { assignments: Assignment[]; courses: Course[]; now: Date; today: string; onEdit: (a: Assignment) => void }) {
+export function AssignmentList({ assignments, courses, now, today, onEdit, courseId, onCourse }: { assignments: Assignment[]; courses: Course[]; now: Date; today: string; onEdit: (a: Assignment) => void; courseId: string; onCourse: (id: string) => void }) {
   const [query, setQuery] = useState('')
-  const [courseId, setCourseId] = useState('')
+  const [sort, setSort] = useState<'due' | 'priority'>('due')
+  const setCourseId = onCourse
   const [showDone, setShowDone] = useState(false)
 
   const groups = useMemo<Group[]>(() => {
     const q = query.trim().toLowerCase()
     const match = (a: Assignment) => (!courseId || a.courseId === courseId) && (!q || a.title.toLowerCase().includes(q) || (a.notes ?? '').toLowerCase().includes(q) || a.tags.some((t) => t.toLowerCase().includes(q)))
     const open = openAssignments(assignments).filter(match)
+    if (sort === 'priority') open.sort((x, y) => y.priority - x.priority || x.dueDate.localeCompare(y.dueDate))
     const g: Group[] = [
       { key: 'overdue', label: 'Overdue', items: open.filter((a) => itemStatus(a, now) === 'overdue') },
       { key: 'today', label: 'Due today', items: open.filter((a) => itemStatus(a, now) === 'dueToday') },
@@ -28,7 +30,7 @@ export function AssignmentList({ assignments, courses, now, today, onEdit }: { a
     ]
     if (showDone) g.push({ key: 'done', label: 'Done', items: assignments.filter((a) => a.status === 'done').filter(match).sort((x, y) => (y.completedAt ?? 0) - (x.completedAt ?? 0)) })
     return g.filter((x) => x.items.length > 0)
-  }, [assignments, query, courseId, showDone, now, today])
+  }, [assignments, query, courseId, showDone, sort, now, today])
 
   const courseOf = (a: Assignment) => courses.find((c) => c.id === a.courseId)
 
@@ -41,6 +43,11 @@ export function AssignmentList({ assignments, courses, now, today, onEdit }: { a
         <select id="course-filter" value={courseId} onChange={(e) => setCourseId(e.target.value)}>
           <option value="">All courses</option>
           {courses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+        <label className="sr-only" htmlFor="sort">Sort</label>
+        <select id="sort" value={sort} onChange={(e) => setSort(e.target.value as 'due' | 'priority')}>
+          <option value="due">Sort: due date</option>
+          <option value="priority">Sort: priority</option>
         </select>
         <label className="inline"><input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} /> Show done</label>
       </div>

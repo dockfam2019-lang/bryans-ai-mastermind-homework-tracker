@@ -106,7 +106,8 @@ export function parseQuickAdd(input: string, today: LocalDate, courses: Course[]
   const words = text.trim().split(/\s+/).filter(Boolean)
   const courseWord = words.findIndex((w) => {
     const lw = w.toLowerCase().replace(/[^a-z]/g, '')
-    return lw.length >= 3 && courses.some((c) => matchesCourse(lw, c))
+    // short words count only when they are a whole word of a course name ("ai" for AI Mastermind)
+    return (lw.length >= 3 || courses.some((c) => c.name.toLowerCase().split(/\s+/).includes(lw))) && courses.some((c) => matchesCourse(lw, c))
   })
   if (courseWord >= 0) {
     const lw = words[courseWord].toLowerCase().replace(/[^a-z]/g, '')
@@ -133,7 +134,7 @@ export function parseQuickAdd(input: string, today: LocalDate, courses: Course[]
 
 function matchesCourse(word: string, course: Course): boolean {
   const name = course.name.toLowerCase()
-  if (name.split(/\s+/).some((p) => p.length >= 3 && p.startsWith(word))) return true
+  if (name.split(/\s+/).some((p) => (p.length >= 3 && p.startsWith(word)) || p === word)) return true
   return (ALIASES[word] ?? []).some((a) => name.includes(a))
 }
 
