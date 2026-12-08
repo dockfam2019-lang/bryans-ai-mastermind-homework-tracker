@@ -4,7 +4,7 @@
 
 A homework planner and hobby tracker in one app. It installs on your phone or laptop as a web app, works offline, needs no account, and keeps your data on your device.
 
-Built for Bryan's AI Mastermind. The plan, spec, research and design history are in [`ROADMAP.md`](ROADMAP.md) and [`docs/`](docs/).
+Built for Bryan's AI Mastermind. **Design document: [`docs/DESIGN.md`](docs/DESIGN.md)** (the why, the process, the UI choices and the architecture). The plan, spec, research and design history are in [`ROADMAP.md`](ROADMAP.md) and [`docs/`](docs/).
 
 ![Today screen](docs/screenshots/today-desktop.png)
 
