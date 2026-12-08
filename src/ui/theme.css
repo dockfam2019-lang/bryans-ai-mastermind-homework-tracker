@@ -612,3 +612,45 @@ button.gear:hover { background: var(--fill-strong); }
 .glancerow { display: flex; align-items: center; gap: 14px; padding: 11px 0; text-decoration: none; color: var(--text); width: 100%; }
 .glancerow .mono { min-width: 7em; }
 .glancerow:hover .title { text-decoration: underline; }
+
+/* ---------- life map (graph view) ---------- */
+.mapwrap { display: grid; gap: 14px; }
+.maphead { display: flex; justify-content: space-between; align-items: end; gap: 12px; flex-wrap: wrap; }
+.maphead h1 { font-family: var(--font-serif); font-weight: 400; font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1; margin-top: 6px; }
+.graph { position: relative; border-radius: var(--radius); border: 1px solid var(--hairline); background: radial-gradient(70% 60% at 50% 45%, rgba(255,255,255,0.035), transparent 70%), color-mix(in srgb, var(--bg) 70%, black); overflow: hidden; }
+.graphsvg { display: block; width: 100%; height: min(72vh, 760px); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.graphsvg:active { cursor: grabbing; }
+.graphtools { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; gap: 6px; z-index: 2; flex-wrap: wrap; pointer-events: none; }
+.graphtools > * { pointer-events: auto; }
+.graphtools input { width: min(220px, 45vw); background: var(--solid-glass); border-radius: 999px; padding: 9px 14px; }
+.graphtools .btn { padding: 8px 14px; min-width: 40px; background: var(--solid-glass); }
+.edge { stroke: rgba(255,255,255,0.16); stroke-width: 1.1; transition: opacity 0.2s, stroke 0.2s; }
+.edge.cross { stroke-dasharray: 3 5; stroke: rgba(255,255,255,0.1); }
+.edge.lit { stroke: rgba(255,255,255,0.6); stroke-width: 1.6; }
+.edge.dim { opacity: 0.25; }
+.node { cursor: pointer; transition: opacity 0.2s; outline: none; }
+.node.dim { opacity: 0.22; }
+.node .ball { stroke: rgba(0,0,0,0.35); stroke-width: 1; transition: r 0.3s; }
+.node.me .ball { stroke: var(--accent); stroke-width: 3; }
+.node:focus-visible .ball, .node.sel .ball { stroke: #fff; stroke-width: 3; }
+.node .ring { fill: none; stroke: var(--accent-3); stroke-width: 2; stroke-dasharray: 4 3; }
+.node .label { fill: var(--text); font: 600 11px var(--font-ui); text-anchor: middle; paint-order: stroke; stroke: color-mix(in srgb, var(--bg) 85%, black); stroke-width: 3px; pointer-events: none; }
+.node.area .label { font-size: 13px; }
+.node.me .label { font-size: 14px; }
+.node.item .label { font-weight: 500; fill: var(--muted); }
+.mappanel { position: absolute; right: 12px; bottom: 12px; width: min(340px, calc(100% - 24px)); border-radius: 22px; padding: 16px 18px; display: grid; gap: 6px; z-index: 3; }
+.mappanel .panelname { font-size: 1.25rem; }
+.mappanel .chips .chip { cursor: pointer; color: var(--text); }
+.donetag { color: var(--accent-3); font-size: 0.8rem; font-weight: 600; }
+.maphint { padding: 0 14px 12px; }
+.areacard .chips a { text-decoration: none; color: var(--text); }
+@media (max-width: 640px) { .graphsvg { height: 62vh; } .mappanel { left: 12px; right: 12px; width: auto; } }
+@media (prefers-reduced-motion: reduce) { .edge, .node { transition: none; } }
+/* seven nav items on a phone: tighter so Settings never falls off the edge */
+@media (max-width: 560px) {
+  .navpill { gap: 0; padding: 4px; }
+  .navpill a, .navpill .gear { padding: 9px 7px; font-size: 0.76rem; }
+}
+@media (max-width: 380px) {
+  .navpill a, .navpill .gear { padding: 8px 5px; font-size: 0.7rem; }
+}

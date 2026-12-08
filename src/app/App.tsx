@@ -9,6 +9,7 @@ import { SchoolPage } from '../features/school/SchoolPage'
 import { SettingsPage } from '../features/settings/SettingsPage'
 import { TodayPage } from '../features/today/TodayPage'
 import { WeekPage } from '../features/week/WeekPage'
+import { MapPage } from '../features/map/MapPage'
 import { useHashRoute, useLive } from '../ui/hooks'
 import { ToastHost } from '../ui/ToastHost'
 import { useReminders } from '../ui/useReminders'
@@ -31,7 +32,7 @@ function useTheme() {
   }, [settings?.theme])
 }
 
-/** n = new assignment, t = today, / = search or quick add. Ignored while typing. */
+/** n = new assignment, t = today, m = map, / = search or quick add. Ignored while typing. */
 function useShortcuts() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -40,6 +41,7 @@ function useShortcuts() {
       if (el && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName))) return
       if (document.querySelector('dialog[open]')) return
       if (e.key === 't') window.location.hash = '#/today'
+      else if (e.key === 'm') window.location.hash = '#/map'
       else if (e.key === 'n') {
         window.location.hash = '#/school'
         setTimeout(() => window.dispatchEvent(new CustomEvent('studyboard:new-assignment')), 60)
@@ -56,6 +58,7 @@ function useShortcuts() {
 function Page({ route }: { route: string }) {
   const [head, tab = ''] = route.split('/')
   switch (head) {
+    case 'map': return <MapPage />
     case 'today': return <TodayPage />
     case 'settings': return <SettingsPage />
     case 'week': return <WeekPage tab={tab} />
