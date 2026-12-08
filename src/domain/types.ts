@@ -215,6 +215,79 @@ export interface MoneyEntry extends Base {
   note?: string
 }
 
+/** How a tracker's day is read: add up every entry (water, steps), or keep the latest (weight). */
+export type MetricMode = 'sum' | 'last'
+/** Whether the goal is a floor (8 cups of water) or a ceiling (2 hours of screen time). */
+export type MetricDirection = 'atLeast' | 'atMost' | 'none'
+
+/** Anything counted each day: water, steps, weight, screen time, scripture study, or your own. */
+export interface Metric extends Base {
+  name: string
+  unit: string
+  mode: MetricMode
+  direction: MetricDirection
+  goal?: number
+  /** Size of one tap on the + button. */
+  step: number
+  color: string
+  preset?: string
+  archived?: boolean
+  order?: number
+}
+
+export interface MetricLog extends Base {
+  metricId: ID
+  localDate: LocalDate
+  value: number
+}
+
+/** One journal page per day. */
+export interface JournalEntry extends Base {
+  localDate: LocalDate
+  text: string
+  gratitude: string[]
+  prompt?: string
+}
+
+export type GoalArea = 'school' | 'health' | 'money' | 'faith' | 'skills' | 'people' | 'someday' | 'other'
+
+export interface GoalStep { id: ID; title: string; done: boolean }
+
+/** A bigger goal broken into steps, with an optional date to reach it by. */
+export interface Goal extends Base {
+  title: string
+  why?: string
+  area: GoalArea
+  targetDate?: LocalDate
+  steps: GoalStep[]
+  doneAt?: LocalDate
+}
+
+export type LifeEventKind = 'birthday' | 'event' | 'trip' | 'game' | 'deadline'
+
+/** Something to count down to. Birthdays and anything marked yearly come back every year. */
+export interface LifeEvent extends Base {
+  title: string
+  date: LocalDate
+  kind: LifeEventKind
+  yearly: boolean
+}
+
+export interface SavingsGoal extends Base {
+  name: string
+  targetCents: number
+  targetDate?: LocalDate
+  deposits: { localDate: LocalDate; cents: number }[]
+}
+
+export interface Subscription extends Base {
+  name: string
+  cents: number
+  cycle: 'monthly' | 'yearly'
+  /** The next date it charges. */
+  nextDate: LocalDate
+}
+
 /** One of up to three things you mean to do this week. `week` is the first day of the week (your week-start setting). */
 export interface Intention extends Base {
   week: LocalDate

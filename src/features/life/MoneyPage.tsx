@@ -5,6 +5,7 @@ import { CATEGORIES, DEFAULT_BUDGET_CENTS, formatMoney, formatMoneyShort, monthL
 import type { MoneyEntry, MoneyKind, Settings } from '../../domain/types'
 import { useLive } from '../../ui/hooks'
 import { showToast } from '../../ui/toast'
+import { SavingsTile, SubscriptionsTile } from './MoneyExtras'
 
 export function MoneyPage({ settings, today }: { settings: Settings; today: string }) {
   const money = useLive(() => repo.money.all())
@@ -21,6 +22,8 @@ export function MoneyPage({ settings, today }: { settings: Settings; today: stri
         <MonthTile money={money} today={today} budget={budget} settings={settings} />
         <AddMoney today={today} />
         <CategoryTile money={money} today={today} />
+        <SavingsTile today={today} />
+        <SubscriptionsTile today={today} />
         <RecentTile money={money} today={today} />
       </div>
     </>

@@ -1,7 +1,7 @@
 // Storage contract. The UI only talks to these interfaces, so Dexie/IndexedDB can be swapped
 // for SQLite-WASM later without touching feature code.
 import type {
-  Assignment, Attendance, BlobRecord, Base, Card, ClassNote, Course, Deck, EnergyWindow, FocusSession, FoodEntry, MoneyEntry, GameState,
+  Assignment, Attendance, BlobRecord, Base, Card, ClassNote, Course, Deck, EnergyWindow, FocusSession, FoodEntry, MoneyEntry, Metric, MetricLog, JournalEntry, Goal, LifeEvent, SavingsGoal, Subscription, GameState,
   GradingScale, GymSession, Hobby, Intention, ID, InboxItem, Log, Milestone, MoodCheckin, Pause, ReadingItem, Review, Settings, SleepLog, StudyBlock,
 } from '../domain/types'
 
@@ -42,6 +42,13 @@ export interface Repository {
   sleep: Store<SleepLog>
   food: Store<FoodEntry>
   money: Store<MoneyEntry>
+  metrics: Store<Metric>
+  metricLogs: Store<MetricLog>
+  journal: Store<JournalEntry>
+  goals: Store<Goal>
+  events: Store<LifeEvent>
+  savings: Store<SavingsGoal>
+  subscriptions: Store<Subscription>
   intentions: Store<Intention>
   readingItems: Store<ReadingItem>
   decks: Store<Deck>

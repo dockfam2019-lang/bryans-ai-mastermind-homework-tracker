@@ -15,8 +15,22 @@ import { GymPage } from './GymPage'
 import { SleepPage } from './SleepPage'
 import { FoodPage } from './FoodPage'
 import { MoneyPage } from './MoneyPage'
+import { TrackersPage } from './TrackersPage'
+import { JournalPage } from './JournalPage'
+import { GoalsPage } from './GoalsPage'
+import { LifeTabs } from './LifeTabs'
+import { LifeGlance } from './LifeGlance'
 
 export function LifePage({ sub }: { sub: string }) {
+  return (
+    <>
+      <LifeTabs sub={sub} />
+      <LifeContent sub={sub} />
+    </>
+  )
+}
+
+function LifeContent({ sub }: { sub: string }) {
   const now = useNow()
   const today = toLocalDate(now)
   const hobbies = useLive(() => repo.hobbies.all())
@@ -43,6 +57,9 @@ export function LifePage({ sub }: { sub: string }) {
   if (sub === 'gym') return <GymPage settings={settings} today={today} />
   if (sub === 'food') return <FoodPage settings={settings} today={today} now={now} />
   if (sub === 'money') return <MoneyPage settings={settings} today={today} />
+  if (sub === 'trackers') return <TrackersPage today={today} />
+  if (sub === 'journal') return <JournalPage today={today} />
+  if (sub === 'goals') return <GoalsPage today={today} />
 
   if (sub) {
     return detail ? (
@@ -73,6 +90,7 @@ export function LifePage({ sub }: { sub: string }) {
       </div>
       {openPause && <p className="sub" style={{ marginBottom: 16 }}>Paused since {openPause.start}. Nothing counts against you right now.</p>}
 
+      <LifeGlance today={today} />
       <HealthTiles settings={settings} today={today} now={now} />
 
       {active.length === 0 ? (

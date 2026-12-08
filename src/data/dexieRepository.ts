@@ -29,7 +29,13 @@ const SCHEMA_V1 = {
 // version 3 adds gym sessions and sleep; version 4 adds weekly intentions; version 5 adds food and money
 const SCHEMA_V3 = { ...SCHEMA_V1, gym: 'id, localDate', sleep: 'id, localDate' } as const
 const SCHEMA_V4 = { ...SCHEMA_V3, intentions: 'id, week' } as const
-const SCHEMA = { ...SCHEMA_V4, food: 'id, localDate', money: 'id, localDate' } as const
+const SCHEMA_V5 = { ...SCHEMA_V4, food: 'id, localDate', money: 'id, localDate' } as const
+// version 6: the life tracker (trackers, journal, goals, countdowns, savings, subscriptions)
+const SCHEMA = {
+  ...SCHEMA_V5,
+  metrics: 'id, name', metricLogs: 'id, metricId, localDate, [metricId+localDate]', journal: 'id, localDate',
+  goals: 'id, area', events: 'id, date', savings: 'id', subscriptions: 'id, nextDate',
+} as const
 
 type TableName = keyof typeof SCHEMA
 const EXPORTED = (Object.keys(SCHEMA) as TableName[]).filter((t) => t !== 'blobs')
@@ -63,7 +69,8 @@ export class StudyboardDB extends Dexie {
       }))
     this.version(3).stores(SCHEMA_V3)
     this.version(4).stores(SCHEMA_V4)
-    this.version(5).stores(SCHEMA)
+    this.version(5).stores(SCHEMA_V5)
+    this.version(6).stores(SCHEMA)
   }
 }
 
@@ -78,7 +85,7 @@ export function createDexieRepository(name = 'studyboard'): Repository & { db: S
     courses: s('courses'), assignments: s('assignments'), milestones: s('milestones'), studyBlocks: s('studyBlocks'),
     inbox: s('inbox'), gradingScales: s('gradingScales'), hobbies: s('hobbies'), logs: s('logs'), pauses: s('pauses'),
     focusSessions: s('focusSessions'), attendance: s('attendance'), classNotes: s('classNotes'),
-    energyWindows: s('energyWindows'), moods: s('moods'), gym: s('gym'), sleep: s('sleep'), food: s('food'), money: s('money'), intentions: s('intentions'), readingItems: s('readingItems'), decks: s('decks'),
+    energyWindows: s('energyWindows'), moods: s('moods'), gym: s('gym'), sleep: s('sleep'), food: s('food'), money: s('money'), metrics: s('metrics'), metricLogs: s('metricLogs'), journal: s('journal'), goals: s('goals'), events: s('events'), savings: s('savings'), subscriptions: s('subscriptions'), intentions: s('intentions'), readingItems: s('readingItems'), decks: s('decks'),
     cards: s('cards'), reviews: s('reviews'), game: s('game'), settings: s('settings'), blobs: s('blobs'),
     async exportAll(): Promise<Snapshot> {
       const tables: Record<string, unknown[]> = {}
