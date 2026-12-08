@@ -15,5 +15,5 @@ migrations_dir = "../../migrations"
 
 [vars]
 # Public, so it can live here. Must match the Pages project's VAPID_PUBLIC_KEY.
-VAPID_PUBLIC_KEY = ""
+VAPID_PUBLIC_KEY = "BCUw0m0ZSoGF1I4V0FINgdjZGeUG1mYk8EvBz_rMU611JN0IYJDjQHVmd3jYlnq_SJJeiootKHcdhRyVBylZ0yk"
 VAPID_SUBJECT = "https://studyboard-e7t.pages.dev"

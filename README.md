@@ -32,6 +32,12 @@ To install it as an app, open the production build in Chrome, Edge or Safari and
 
 ## What it does
 
+**Map** is the home page: an Obsidian-style graph with you in the middle and a glowing ball for each part of life (School, Reading, Hobbies, Sleep, Gym, Food, Money, Trackers, Journal, Goals, Faith), with your classes, books, hobbies, trackers, goals and savings around them. Balls grow with the last week's activity and get a ring when that area is on track today. Drag, zoom, search; tap a ball for a summary and tap again to open its page. A List view shows the same areas as cards.
+
+**Life** now covers Food (calories and protein), Money (budget, savings goals, subscriptions), Trackers (water, steps, scripture study, screen time, weight and your own), a Journal (daily prompt, three good things, memories, year in pixels) and Goals (steps, dates, a someday list, countdowns and birthdays), next to Sleep, Gym and hobbies.
+
+**Push notifications** bring the evening check-in and wind-down reminder even when the app is closed. See [docs/PUSH.md](docs/PUSH.md).
+
 **Today** shows only what matters now: what is next and how long until it is due, classes today, study blocks, an exam countdown, devotional on-time dots, the workload for the next 14 days, what is due soon, and one-tap hobby check-ins. "Start for 5 minutes" opens a focus timer on the next assignment. Three rings (Focus, Life, Rest) fill as the day goes, a "This week, I want to…" list holds up to three weekly intentions, and once you join the Academy leaderboard your rank for the week shows here too. The focus timer can play brown noise, rain or soft static, generated in the browser so it works offline.
 
 **Daily check-in** logs the whole day on one screen in about 30 seconds: tick off finished work and hobbies, mark attendance (it starts at "on time", so you only tap the exceptions) and pick a mood. It opens by itself the first time you open the app after your check-in time (8 pm by default), and Settings can add a repeating calendar event so your phone reminds you even when the app is closed; the event links straight to the check-in.
