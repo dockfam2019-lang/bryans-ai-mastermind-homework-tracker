@@ -9,6 +9,10 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      // our own service worker (src/sw.ts) so it can show push notifications; the plugin adds the precache list
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
       includeAssets: ['icon.svg'],
       manifest: {
         name: 'Studyboard',
@@ -25,7 +29,7 @@ export default defineConfig({
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff,woff2}'] },
+      injectManifest: { globPatterns: ['**/*.{js,css,html,svg,png,woff,woff2}'] },
     }),
   ],
   test: { environment: 'node', include: ['src/**/*.test.ts'] },

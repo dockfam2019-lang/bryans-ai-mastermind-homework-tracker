@@ -13,6 +13,7 @@ import { useHashRoute, useLive } from '../ui/hooks'
 import { ToastHost } from '../ui/ToastHost'
 import { useReminders } from '../ui/useReminders'
 import { useScoreSync } from '../net/useScoreSync'
+import { usePushSync } from '../net/usePushSync'
 import { DEFAULT_ROUTE, ROUTES } from './routes'
 
 function useTheme() {
@@ -70,6 +71,7 @@ export function App() {
   useShortcuts()
   useReminders()
   useScoreSync()
+  usePushSync()
   const route = useHashRoute(DEFAULT_ROUTE)
   const head = route.split('/')[0]
   return (

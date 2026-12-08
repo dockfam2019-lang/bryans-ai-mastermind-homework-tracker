@@ -13,3 +13,7 @@ migrations_dir = "migrations"
 # Leave it empty until then: sign-in shows "not set up yet" and nothing else changes.
 [vars]
 GOOGLE_CLIENT_ID = ""
+# Push notifications: the public key (same as workers/push-cron/wrangler.toml). Empty means off.
+# The private key is a secret: npx wrangler pages secret put VAPID_PRIVATE_KEY --project-name studyboard
+VAPID_PUBLIC_KEY = ""
+VAPID_SUBJECT = "https://studyboard-e7t.pages.dev"

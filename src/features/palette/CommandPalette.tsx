@@ -40,6 +40,8 @@ function buildCommands(assignments: Assignment[], hobbies: Hobby[], settings: Se
     { id: 'new', label: 'New assignment', keywords: 'add homework task', run: () => { window.location.hash = '#/school'; setTimeout(() => window.dispatchEvent(new CustomEvent('studyboard:new-assignment')), 60) } },
     { id: 'gym', label: 'Log a workout', keywords: 'gym lift exercise sets', run: go('#/life/gym') },
     { id: 'sleep', label: "Log last night's sleep", keywords: 'bed wake rest', run: go('#/life/sleep') },
+    { id: 'food', label: 'Log food', keywords: 'eat meal calories protein', run: go('#/life/food') },
+    { id: 'money', label: 'Add spending or income', keywords: 'money budget spent paid expense', run: go('#/life/money') },
     { id: 'academy', label: 'Academy leaderboard', keywords: 'rank friends class school', run: go('#/insights/academy') },
     { id: 'today', label: 'Go to Today', run: go('#/today') },
     { id: 'week', label: 'Go to Week', keywords: 'calendar plan', run: go('#/week') },

@@ -1,0 +1,19 @@
+# Push reminder sender. Deploy with: npx wrangler deploy -c workers/push-cron/wrangler.toml
+# Set the private key once with: npx wrangler secret put VAPID_PRIVATE_KEY -c workers/push-cron/wrangler.toml
+name = "studyboard-push"
+main = "index.ts"
+compatibility_date = "2026-11-01"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "studyboard"
+database_id = "24daa2c7-3fa2-4d64-a699-f620bfdd0735"
+migrations_dir = "../../migrations"
+
+[vars]
+# Public, so it can live here. Must match the Pages project's VAPID_PUBLIC_KEY.
+VAPID_PUBLIC_KEY = ""
+VAPID_SUBJECT = "https://studyboard-e7t.pages.dev"

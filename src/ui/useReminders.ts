@@ -5,6 +5,7 @@ import { formatTime, toLocalDate } from '../domain/dates'
 import { nextSleepGoal } from '../domain/health'
 import { classAlerts, dueReminders, type Reminder } from '../domain/reminders'
 import { withTone } from '../domain/tone'
+import { pushActive } from '../net/push'
 import { showToast } from './toast'
 
 const KEY = 'studyboard-fired-reminders'
@@ -21,7 +22,9 @@ export function notify(title: string, body: string) { deliver({ key: '', title, 
 function deliver(r: Reminder) {
   // System notification when the user has allowed it; otherwise an in-app toast
   // (Safari and many mobile browsers do not deliver background notifications reliably).
-  if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+  // With push on, the check-in and wind-down already arrive as push notifications, so only a toast here.
+  const pushed = pushActive() && (r.key.startsWith('checkin:') || r.key.startsWith('winddown:'))
+  if (!pushed && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
     try { new Notification(r.title, { body: r.body, icon: `${import.meta.env.BASE_URL}icon-192.png` }); return } catch { /* fall through */ }
   }
   showToast(`${r.title}: ${r.body}`, { ms: 9000 })

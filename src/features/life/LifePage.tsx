@@ -13,6 +13,8 @@ import { HobbyForm } from './HobbyForm'
 import { HealthTiles } from './HealthTiles'
 import { GymPage } from './GymPage'
 import { SleepPage } from './SleepPage'
+import { FoodPage } from './FoodPage'
+import { MoneyPage } from './MoneyPage'
 
 export function LifePage({ sub }: { sub: string }) {
   const now = useNow()
@@ -39,6 +41,8 @@ export function LifePage({ sub }: { sub: string }) {
 
   if (sub === 'sleep') return <SleepPage settings={settings} today={today} now={now} />
   if (sub === 'gym') return <GymPage settings={settings} today={today} />
+  if (sub === 'food') return <FoodPage settings={settings} today={today} now={now} />
+  if (sub === 'money') return <MoneyPage settings={settings} today={today} />
 
   if (sub) {
     return detail ? (

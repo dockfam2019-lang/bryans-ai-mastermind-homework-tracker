@@ -3,6 +3,8 @@
 import { academyWeek, capScore, displayNameProblem } from '../domain/academy'
 import { addDays } from '../domain/dates'
 import { fetchGoogleJwks, verifyGoogleIdToken, type JwksFetcher } from './google'
+import { readSubscribe, saveSubscription, vapidKeys, type SubscribeBody } from './push'
+import { defaultFetcher, sendPush, type Fetcher } from './webpush'
 
 // ---------- the small slice of D1 this uses ----------
 
@@ -23,9 +25,13 @@ export interface Env {
   GOOGLE_CLIENT_ID?: string
   /** "1" allows a no-Google test sign-in, and only on localhost. Never set this in production. */
   DEV_LOGIN?: string
+  /** Push notifications are off until both keys are set (see docs/PUSH.md). The private key is a secret. */
+  VAPID_PUBLIC_KEY?: string
+  VAPID_PRIVATE_KEY?: string
+  VAPID_SUBJECT?: string
 }
 
-export interface Deps { jwks: JwksFetcher; now: () => number }
+export interface Deps { jwks: JwksFetcher; now: () => number; pushFetch?: Fetcher }
 const defaultDeps: Deps = { jwks: fetchGoogleJwks, now: () => Date.now() }
 
 // ---------- helpers ----------
@@ -352,6 +358,52 @@ export async function handle(req: Request, env: Env, deps: Deps = defaultDeps): 
     if (unfriend && method === 'DELETE') {
       const u = await requireJoined(req, db, now)
       await db.prepare('DELETE FROM friend_links WHERE (user_id = ? AND friend_id = ?) OR (user_id = ? AND friend_id = ?)').bind(u.id, unfriend[1], unfriend[1], u.id).run()
+      return json({ ok: true })
+    }
+
+    // ---------- push notifications (no sign-in: the device's push endpoint identifies it) ----------
+
+    if (path === '/api/push/key' && method === 'GET') {
+      const keys = vapidKeys(env)
+      return json({ publicKey: keys ? keys.publicKey : null })
+    }
+
+    if (path === '/api/push/subscribe' && method === 'POST') {
+      if (!vapidKeys(env)) throw new HttpError(503, 'Notifications are not set up on the server yet.')
+      await limit(db, `push:${req.headers.get('cf-connecting-ip') ?? 'local'}`, 60, 3600000, now)
+      const read = readSubscribe(await body<SubscribeBody>(req), now)
+      if ('error' in read) throw new HttpError(400, read.error)
+      await saveSubscription(db, read.row, now)
+      return json({ ok: true })
+    }
+
+    if (path === '/api/push/checked-in' && method === 'POST') {
+      const b = await body<{ endpoint?: string; date?: string }>(req)
+      if (!b.endpoint || !/^\d{4}-\d{2}-\d{2}$/.test(b.date ?? '')) throw new HttpError(400, 'Missing endpoint or date.')
+      await db.prepare('UPDATE push_subs SET last_check_in = ?, updated_at = ? WHERE endpoint = ?').bind(b.date, now, b.endpoint).run()
+      return json({ ok: true })
+    }
+
+    if (path === '/api/push/unsubscribe' && method === 'POST') {
+      const b = await body<{ endpoint?: string }>(req)
+      if (!b.endpoint) throw new HttpError(400, 'Missing endpoint.')
+      await db.prepare('DELETE FROM push_subs WHERE endpoint = ?').bind(b.endpoint).run()
+      return json({ ok: true })
+    }
+
+    if (path === '/api/push/test' && method === 'POST') {
+      const keys = vapidKeys(env)
+      if (!keys) throw new HttpError(503, 'Notifications are not set up on the server yet.')
+      const b = await body<{ endpoint?: string }>(req)
+      const row = b.endpoint ? await db.prepare('SELECT endpoint, p256dh, auth FROM push_subs WHERE endpoint = ?').bind(b.endpoint).first<{ endpoint: string; p256dh: string; auth: string }>() : null
+      if (!row) throw new HttpError(404, 'This device is not signed up for notifications. Turn them on again.')
+      await limit(db, `pushtest:${await sha256(row.endpoint)}`, 5, 3600000, now)
+      const status = await sendPush(row, { title: 'Studyboard', body: 'Notifications are working. You will get your check-in and wind-down reminders here.', url: '#/settings', tag: 'test' }, keys, Math.floor(now / 1000), deps.pushFetch ?? defaultFetcher, { ttlSec: 600, urgency: 'high' })
+      if (status === 404 || status === 410) {
+        await db.prepare('DELETE FROM push_subs WHERE endpoint = ?').bind(row.endpoint).run()
+        throw new HttpError(410, 'This device’s notification sign-up has expired. Turn notifications on again.')
+      }
+      if (status < 200 || status >= 300) throw new HttpError(502, `The push service said no (${status}). Try again in a minute.`)
       return json({ ok: true })
     }
 

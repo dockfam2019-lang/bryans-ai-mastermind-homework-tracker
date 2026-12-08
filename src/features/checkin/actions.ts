@@ -1,3 +1,4 @@
+import { markCheckedIn } from '../../net/push'
 import { repo } from '../../data'
 import { makeLog } from '../../domain/hobbies'
 import type { AttendanceChoice, CheckInPlan } from '../../domain/checkin'
@@ -77,6 +78,7 @@ export async function saveCheckIn(plan: CheckInPlan, answers: CheckInAnswers, se
 
   const prevSettings = settings
   await repo.settings.put({ ...settings, lastCheckIn: plan.today, checkInSkipped: undefined })
+  markCheckedIn(plan.today)
   undo.push(() => repo.settings.put(prevSettings))
 
   window.dispatchEvent(new CustomEvent(SCORES_CHANGED))

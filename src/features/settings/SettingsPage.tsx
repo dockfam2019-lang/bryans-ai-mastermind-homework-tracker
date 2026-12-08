@@ -9,6 +9,7 @@ import { useLive } from '../../ui/hooks'
 import { AiSettings } from './AiSettings'
 import { DataTools } from './DataTools'
 import { CheckInSettings } from './CheckInSettings'
+import { PushSettings } from './PushSettings'
 
 export function SettingsPage() {
   const settings = useLive(() => repo.settings.get('main'))
@@ -85,6 +86,7 @@ export function SettingsPage() {
           {permission === 'denied' && <p className="sub">System notifications are blocked in your browser settings. In-app reminders still work.</p>}
         </div>
         <CheckInSettings settings={settings} />
+        <PushSettings settings={settings} />
         <div className="field">
           <span className="mono" id="game-label">Game layer (XP, levels, badges, quests)</span>
           <div className="seg" role="group" aria-labelledby="game-label">

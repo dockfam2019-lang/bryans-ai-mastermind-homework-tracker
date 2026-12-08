@@ -192,6 +192,29 @@ export interface SleepLog extends Base {
   rested?: 1 | 2 | 3 | 4 | 5
 }
 
+export type Meal = 'breakfast' | 'lunch' | 'dinner' | 'snack'
+
+/** One thing eaten, filed under the day it was eaten. Calories and protein are whatever the person enters. */
+export interface FoodEntry extends Base {
+  localDate: LocalDate
+  name: string
+  meal: Meal
+  calories: number
+  /** Grams of protein. */
+  protein: number
+}
+
+export type MoneyKind = 'expense' | 'income'
+
+/** One purchase or one bit of money coming in. Amounts are whole cents, always positive; kind says which way. */
+export interface MoneyEntry extends Base {
+  localDate: LocalDate
+  kind: MoneyKind
+  cents: number
+  category: string
+  note?: string
+}
+
 /** One of up to three things you mean to do this week. `week` is the first day of the week (your week-start setting). */
 export interface Intention extends Base {
   week: LocalDate
@@ -268,6 +291,15 @@ export interface Settings extends Base {
   /** Workouts a week to aim for. Default 3. */
   gymPerWeek?: number
   weightUnit?: 'lb' | 'kg'
+  /** Daily calorie goal. Default 2200. */
+  calorieGoal?: number
+  /** Daily protein goal in grams. Default 120. */
+  proteinGoal?: number
+  /** Monthly spending budget in whole cents. Default 30000 ($300). */
+  monthlyBudgetCents?: number
+  /** Push notifications even when the app is closed (this device). */
+  pushCheckIn?: boolean
+  pushWindDown?: boolean
   seeded: boolean
 }
 
