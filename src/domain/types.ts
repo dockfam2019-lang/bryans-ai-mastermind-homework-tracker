@@ -364,6 +364,8 @@ export interface Settings extends Base {
   /** Workouts a week to aim for. Default 3. */
   gymPerWeek?: number
   weightUnit?: 'lb' | 'kg'
+  /** What to call you in greetings. */
+  name?: string
   /** Daily calorie goal. Default 2200. */
   calorieGoal?: number
   /** Daily protein goal in grams. Default 120. */

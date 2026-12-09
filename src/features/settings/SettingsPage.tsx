@@ -60,6 +60,10 @@ export function SettingsPage() {
       </div>
       <div className="form">
         <div className="field">
+          <label htmlFor="your-name" className="mono">Your name</label>
+          <input id="your-name" defaultValue={settings.name ?? ''} maxLength={40} placeholder="For greetings" onChange={(e) => void repo.settings.put({ ...settings, name: e.target.value.slice(0, 40) || undefined })} />
+        </div>
+        <div className="field">
           <span className="mono" id="theme-label">Theme</span>
           <div className="seg" role="group" aria-labelledby="theme-label">
             {(['dark', 'light', 'system'] as ThemeSetting[]).map((t) => (

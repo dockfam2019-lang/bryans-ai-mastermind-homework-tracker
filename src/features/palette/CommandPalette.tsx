@@ -46,6 +46,7 @@ function buildCommands(assignments: Assignment[], hobbies: Hobby[], settings: Se
     { id: 'journal', label: 'Write in my journal', keywords: 'diary gratitude reflect', run: go('#/life/journal') },
     { id: 'goals', label: 'Goals and countdowns', keywords: 'goal bucket list countdown birthday trip', run: go('#/life/goals') },
     { id: 'academy', label: 'Academy leaderboard', keywords: 'rank friends class school', run: go('#/insights/academy') },
+    { id: 'quicklog', label: 'Log anything', hint: 'type or say it', keywords: 'quick capture voice say type', run: () => { window.location.hash = '#/map'; setTimeout(() => window.dispatchEvent(new CustomEvent('studyboard:quicklog')), 80) } },
     { id: 'map', label: 'Open the Life map', keywords: 'graph obsidian overview everything', run: go('#/map') },
     { id: 'today', label: 'Go to Today', run: go('#/today') },
     { id: 'week', label: 'Go to Week', keywords: 'calendar plan', run: go('#/week') },

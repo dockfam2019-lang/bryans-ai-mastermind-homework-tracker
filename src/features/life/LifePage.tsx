@@ -20,6 +20,7 @@ import { JournalPage } from './JournalPage'
 import { GoalsPage } from './GoalsPage'
 import { LifeTabs } from './LifeTabs'
 import { LifeGlance } from './LifeGlance'
+import { QuickLog } from '../quicklog/QuickLog'
 
 export function LifePage({ sub }: { sub: string }) {
   return (
@@ -90,6 +91,7 @@ function LifeContent({ sub }: { sub: string }) {
       </div>
       {openPause && <p className="sub" style={{ marginBottom: 16 }}>Paused since {openPause.start}. Nothing counts against you right now.</p>}
 
+      <QuickLog />
       <LifeGlance today={today} />
       <HealthTiles settings={settings} today={today} now={now} />
 

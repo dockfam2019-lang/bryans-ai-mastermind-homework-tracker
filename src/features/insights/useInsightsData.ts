@@ -22,12 +22,16 @@ export function useInsightsData() {
   const settings = useLive(() => repo.settings.get('main'))
   const gym = useLive(() => repo.gym.all())
   const sleep = useLive(() => repo.sleep.all())
+  const journal = useLive(() => repo.journal.all())
+  const food = useLive(() => repo.food.all())
+  const metrics = useLive(() => repo.metrics.all())
+  const metricLogs = useLive(() => repo.metricLogs.all())
 
-  if (!assignments || !courses || !hobbies || !logs || !pauses || !focusSessions || !attendance || !moods || !windows || !readingItems || !blocks || !settings || !gym || !sleep) return undefined
+  if (!assignments || !courses || !hobbies || !logs || !pauses || !focusSessions || !attendance || !moods || !windows || !readingItems || !blocks || !settings || !gym || !sleep || !journal || !food || !metrics || !metricLogs) return undefined
 
   const active = hobbies.filter((h) => !h.archived)
   const bestStreak = Math.max(0, ...active.map((h) => computeStreak({ hobby: h, logs, pauses, today, weekStart: settings.weekStart }).best))
-  const game: GameInput = { assignments, focusSessions, logs, attendance, readingItems, gym, sleep, bestStreak, today, weekStart: settings.weekStart }
+  const game: GameInput = { assignments, focusSessions, logs, attendance, readingItems, gym, sleep, journal, food, metrics, metricLogs, bestStreak, today, weekStart: settings.weekStart }
   return { now, today, assignments, courses, hobbies: active, logs, pauses, focusSessions, attendance, moods, windows, readingItems, blocks, settings, gym, sleep, game }
 }
 

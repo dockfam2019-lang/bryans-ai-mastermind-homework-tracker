@@ -44,6 +44,10 @@ export function TodayPage() {
   const cardsAll = useLive(() => repo.cards.all())
   const gymAll = useLive(() => repo.gym.all())
   const sleepAll = useLive(() => repo.sleep.all())
+  const journalAll = useLive(() => repo.journal.all())
+  const foodAll = useLive(() => repo.food.all())
+  const metricsAll = useLive(() => repo.metrics.all())
+  const metricLogsAll = useLive(() => repo.metricLogs.all())
   const intentions = useLive(() => repo.intentions.all())
   const plan = usePlan()
 
@@ -66,7 +70,7 @@ export function TodayPage() {
   const exams = examCards(assignments, today)
   const gameOn = settings.gameEnabled
   const game = gameOn ? {
-    assignments, focusSessions: focusAll, logs, attendance, readingItems: readingAll, gym: gymAll, sleep: sleepAll, today, weekStart: settings.weekStart,
+    assignments, focusSessions: focusAll, logs, attendance, readingItems: readingAll, gym: gymAll, sleep: sleepAll, journal: journalAll, food: foodAll, metrics: metricsAll, metricLogs: metricLogsAll, today, weekStart: settings.weekStart,
     bestStreak: Math.max(0, ...habits.map((h) => computeStreak({ hobby: h, logs, pauses, today, weekStart: settings.weekStart }).best)),
   } : null
   const xp = game ? computeXp(game) : 0

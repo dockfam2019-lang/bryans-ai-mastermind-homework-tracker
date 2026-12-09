@@ -36,6 +36,8 @@ To install it as an app, open the production build in Chrome, Edge or Safari and
 
 **Life** now covers Food (calories and protein), Money (budget, savings goals, subscriptions), Trackers (water, steps, scripture study, screen time, weight and your own), a Journal (daily prompt, three good things, memories, year in pixels) and Goals (steps, dates, a someday list, countdowns and birthdays), next to Sleep, Gym and hobbies.
 
+**Log anything** (on the Map and Life pages, or press `l`): type or say one sentence such as “ate two eggs and toast, spent 12 on lunch, drank 3 cups of water” and it is sorted into Food, Money, Trackers, Gym, Journal or School, with a preview before saving. Food has a built-in search of about 100 common foods, and Money imports Cash App or bank CSV exports. Some of these ideas came from classmates’ projects; see the credits in [docs/DESIGN.md](docs/DESIGN.md).
+
 **Push notifications** bring the evening check-in and wind-down reminder even when the app is closed. See [docs/PUSH.md](docs/PUSH.md).
 
 **Today** shows only what matters now: what is next and how long until it is due, classes today, study blocks, an exam countdown, devotional on-time dots, the workload for the next 14 days, what is due soon, and one-tap hobby check-ins. "Start for 5 minutes" opens a focus timer on the next assignment. Three rings (Focus, Life, Rest) fill as the day goes, a "This week, I want to…" list holds up to three weekly intentions, and once you join the Academy leaderboard your rank for the week shows here too. The focus timer can play brown noise, rain or soft static, generated in the browser so it works offline.

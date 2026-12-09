@@ -3,6 +3,7 @@ import { repo } from '../../data'
 import { addDays, DAY_SHORT, fromLocalDate } from '../../domain/dates'
 import { cleanFood, dayTotals, DEFAULT_CALORIES, DEFAULT_PROTEIN, lastSevenDays, mealForTime, MEALS, proteinStreak, recentFoods, share, type RecentFood } from '../../domain/food'
 import type { FoodEntry, Meal, Settings } from '../../domain/types'
+import { searchFoods } from '../../domain/foodDb'
 import { useLive } from '../../ui/hooks'
 import { showToast } from '../../ui/toast'
 
@@ -76,6 +77,8 @@ function AddFood({ food, today, now }: { food: FoodEntry[]; today: string; now: 
   const [protein, setProtein] = useState('')
   const recent = recentFoods(food)
   const date = day === 'today' ? today : addDays(today, -1)
+  const mine = recentFoods(food, 50).map((f) => ({ name: f.name, serving: 'your usual', calories: f.calories, protein: f.protein }))
+  const matches = name.trim().length >= 2 && !recent.some((f) => f.name.toLowerCase() === name.trim().toLowerCase()) ? searchFoods(name, mine, 6) : []
 
   async function add(entry: { name: string; calories: number; protein: number }) {
     const saved = await repo.food.put({ localDate: date, meal, ...entry })
@@ -116,12 +119,21 @@ function AddFood({ food, today, now }: { food: FoodEntry[]; today: string; now: 
         </div>
       )}
       <form className="inline" onSubmit={save}>
-        <label style={{ flex: 3 }}>Food<input list="food-names" value={name} placeholder="Chicken burrito" maxLength={60} onChange={(e) => pickName(e.target.value)} /></label>
+        <label style={{ flex: 3 }}>Food<input value={name} autoComplete="off" placeholder="Chicken burrito" maxLength={60} onChange={(e) => pickName(e.target.value)} /></label>
         <label>Calories<input type="number" min="0" max="5000" inputMode="numeric" value={calories} onChange={(e) => setCalories(e.target.value)} /></label>
         <label>Protein (g)<input type="number" min="0" max="500" step="any" inputMode="decimal" value={protein} onChange={(e) => setProtein(e.target.value)} /></label>
         <button className="btn" type="submit">Add</button>
       </form>
-      <datalist id="food-names">{recent.map((f) => <option key={f.name} value={f.name} />)}</datalist>
+      {matches.length > 0 && (
+        <div className="quickfoods" role="group" aria-label="Matching foods">
+          {matches.map((f) => (
+            <button key={f.name} type="button" className="quickfood" onClick={() => { setName(f.name); setCalories(String(f.calories)); setProtein(String(f.protein)) }}>
+              <b>{f.name}</b><span>{f.serving} · {num(f.calories)} cal · {num(f.protein)} g</span>
+            </button>
+          ))}
+        </div>
+      )}
+      <p className="sub">Type a food to search about 100 common ones, or enter your own numbers. Built-in numbers are typical servings; change them to match yours.</p>
     </section>
   )
 }

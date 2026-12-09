@@ -32,7 +32,7 @@ function useTheme() {
   }, [settings?.theme])
 }
 
-/** n = new assignment, t = today, m = map, / = search or quick add. Ignored while typing. */
+/** n = new assignment, t = today, m = map, l = log anything, / = search or quick add. Ignored while typing. */
 function useShortcuts() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -42,6 +42,11 @@ function useShortcuts() {
       if (document.querySelector('dialog[open]')) return
       if (e.key === 't') window.location.hash = '#/today'
       else if (e.key === 'm') window.location.hash = '#/map'
+      else if (e.key === 'l') {
+        e.preventDefault()
+        window.location.hash = '#/map'
+        setTimeout(() => window.dispatchEvent(new CustomEvent('studyboard:quicklog')), 80)
+      }
       else if (e.key === 'n') {
         window.location.hash = '#/school'
         setTimeout(() => window.dispatchEvent(new CustomEvent('studyboard:new-assignment')), 60)

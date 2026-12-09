@@ -65,3 +65,25 @@ describe('badges and quests', () => {
     expect(q.find((x) => x.id === 'focus-3')).toMatchObject({ progress: 1 })
   })
 })
+
+describe('life challenges', () => {
+  it('appear once the life tracker is used, and count this week only', async () => {
+    const { weeklyQuests, computeBadges } = await import('./game')
+    const { PRESETS } = await import('./metrics')
+    const water = { id: 'w', createdAt: 0, updatedAt: 0, ...PRESETS[0] }
+    const base = { assignments: [], focusSessions: [], logs: [], attendance: [], readingItems: [], bestStreak: 0, today: '2026-12-09', weekStart: 0 as const }
+    expect(weeklyQuests(base).map((q) => q.id)).toEqual(['early-3', 'hobby-5', 'focus-3'])
+    const life = {
+      ...base,
+      journal: ['2026-12-06', '2026-12-07', '2026-12-08', '2026-11-30'].map((d, i) => ({ id: `j${i}`, createdAt: 0, updatedAt: 0, localDate: d, text: 'x', gratitude: [] })),
+      food: [{ id: 'f', createdAt: 0, updatedAt: 0, localDate: '2026-12-08', name: 'Egg', meal: 'breakfast' as const, calories: 70, protein: 6 }],
+      metrics: [water],
+      metricLogs: [{ id: 'l1', createdAt: 0, updatedAt: 0, metricId: 'w', localDate: '2026-12-08', value: 8 }, { id: 'l2', createdAt: 0, updatedAt: 0, metricId: 'w', localDate: '2026-12-07', value: 3 }],
+    }
+    const q = weeklyQuests(life)
+    expect(q.find((x) => x.id === 'journal-4')).toMatchObject({ progress: 3, target: 4, done: false })
+    expect(q.find((x) => x.id === 'food-5')).toMatchObject({ progress: 1 })
+    expect(q.find((x) => x.id === 'tracker-10')).toMatchObject({ progress: 1 })
+    expect(computeBadges(life).find((b) => b.id === 'journal-7')).toMatchObject({ progress: 4, earned: false })
+  })
+})

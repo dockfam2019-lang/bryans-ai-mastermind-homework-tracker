@@ -115,7 +115,7 @@ The layout is a small force simulation I can test (`src/domain/lifemap.ts`): lin
 
 | Area | Highlights |
 | --- | --- |
-| **Map** | Home page; the graph above, plus a list view. |
+| **Map** | Home page; the graph above, a list view, a greeting, and a **Log anything** box (type or speak one sentence; preview, then save). |
 | **Today** | What’s next with a countdown, classes today, exam countdown, 14-day workload chart, “Start for 5 minutes” focus timer, evening check-in. |
 | **School** | One-sentence quick add (`math ch5 problems due fri 9am ~45m`), **Speak an assignment** by voice, A/B rotating timetables, grades with a “what do I need on the final” calculator, attendance and on-time rates, reading tracker, flashcards with spaced repetition, syllabus import. |
 | **Week** | Week and month calendars, and a planner that suggests study blocks before due dates and warns about overloaded days. |
@@ -224,6 +224,11 @@ sequenceDiagram
 
 - **Claude Code** wrote most of the code and tests under my direction. I wrote the brief, scored the designs, chose the direction and features, and tested it in daily use.
 - **Other projects:** ideas only, credited in `docs/RESEARCH.md`. For example, forgiving streak scoring (Loop Habit Tracker), game rewards without the punishment (Habitica), GitHub-style heatmaps, plain-English homework entry (StudyPlannerAI projects) and A/B timetables (EduPlan). **No code was copied.**
+- **Ideas from classmates (Dec 8):** after the class shared repos, I added features inspired by them, written from scratch:
+  - **Log anything in one sentence, typed or spoken** (“ate two eggs and toast”, “spent 12 on lunch”, “bench 185 for 8”), sorted into the right place with a preview first. Idea from Ethan Knudson’s [Personal Dashboard](https://github.com/ethanknudson2009-gif/Ethan-s-Personal-Dashboard) voice capture.
+  - **Food search** over about 100 common foods, and **Cash App / bank CSV import** with automatic categories. Ideas from Ethan’s food database and Cash App import.
+  - **Install banner**, a **name and greeting**, and **life challenges** (journal, food and tracker quests and badges). Ideas from Julian Hammon’s [VIVIT Dashboard](https://github.com/julianhammon/vivit-dashboard) install prompt, first-run name and weekly challenges.
+  - Elias Hammon’s [student dashboard](https://github.com/hammonelias-ops/student-dashboard) takes a different route (one private account with email sign-in); I kept Studyboard device-only on purpose.
 - **AI inside the app** is optional, off by default, and uses the student’s own API key.
 
 ## 14. Limitations and risks

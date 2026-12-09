@@ -3,6 +3,8 @@ import { repo } from '../../data'
 import { toLocalDate } from '../../domain/dates'
 import { AREA_META, buildLifeMap, neighbours, radius, seedPositions, settle, tick, type MapData, type MapLink, type MapNode } from '../../domain/lifemap'
 import { useLive, useNow } from '../../ui/hooks'
+import { InstallBanner } from '../../ui/InstallBanner'
+import { QuickLog } from '../quicklog/QuickLog'
 
 interface View { x: number; y: number; w: number; h: number }
 const VIEW_KEY = 'studyboard-map-view'
@@ -32,7 +34,7 @@ export function MapPage() {
     <div className="mapwrap">
       <div className="maphead">
         <div>
-          <p className="mono">Life map</p>
+          <p className="mono">{greeting(data!.settings.name)}</p>
           <h1>Everything, connected</h1>
         </div>
         <div className="seg" role="group" aria-label="View">
@@ -40,6 +42,8 @@ export function MapPage() {
           <button type="button" aria-pressed={mode === 'list'} onClick={() => pick('list')}>List</button>
         </div>
       </div>
+      <InstallBanner />
+      <QuickLog />
       {mode === 'map' ? <Graph nodes={graph.nodes} links={graph.links} /> : <AreaList nodes={graph.nodes} links={graph.links} />}
     </div>
   )
@@ -256,6 +260,12 @@ function Graph({ nodes: fresh, links }: { nodes: MapNode[]; links: MapLink[] }) 
       <p className="sub maphint">Drag balls, scroll or pinch to zoom, drag the background to move. Tap a ball for its summary; tap again to open it.</p>
     </div>
   )
+}
+
+function greeting(name?: string): string {
+  const h = new Date().getHours()
+  const part = h < 5 ? 'Up late' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'
+  return name?.trim() ? `${part}, ${name.trim()}` : `${part} · Life map`
 }
 
 function fit(nodes: MapNode[]): View {

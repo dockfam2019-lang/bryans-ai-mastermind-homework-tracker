@@ -6,6 +6,7 @@ import type { MoneyEntry, MoneyKind, Settings } from '../../domain/types'
 import { useLive } from '../../ui/hooks'
 import { showToast } from '../../ui/toast'
 import { SavingsTile, SubscriptionsTile } from './MoneyExtras'
+import { MoneyImport } from './MoneyImport'
 
 export function MoneyPage({ settings, today }: { settings: Settings; today: string }) {
   const money = useLive(() => repo.money.all())
@@ -25,6 +26,7 @@ export function MoneyPage({ settings, today }: { settings: Settings; today: stri
         <SavingsTile today={today} />
         <SubscriptionsTile today={today} />
         <RecentTile money={money} today={today} />
+        <MoneyImport money={money} />
       </div>
     </>
   )
