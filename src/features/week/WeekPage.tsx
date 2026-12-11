@@ -1,4 +1,5 @@
 import { capacityCheck, windowLabel } from '../../domain/capacity'
+import { WorkloadHeat } from './WorkloadHeat'
 import { hoursMinutes } from '../../domain/health'
 import { useEffect, useRef, useState } from 'react'
 import { repo } from '../../data'
@@ -137,6 +138,7 @@ export function WeekPage({ tab }: { tab: string }) {
             ? <p className="capacity-note" role="status"><i className="dot" style={{ background: 'var(--warm)' }} /> Over capacity: {capacity.firstProblem.titles.join(', ')} (due {relativeDayInline(capacity.firstProblem.dueDate, today)}) needs about {hoursMinutes(-capacity.firstProblem.cushion)} more than you have free {windowLabel(capacity.firstProblem.from, capacity.firstProblem.to, today)}.</p>
             : capacity.cushions.length > 0 && <p className="capacity-note sub"><i className="dot" style={{ background: 'var(--accent-3)' }} /> Everything due in the next two weeks fits in your free time.</p>}
           <WeekTimeline days={weeks[0]} today={today} now={now} courses={courses} assignments={assignments} blocks={blocks} suggestions={live.suggestions} settings={settings} loadOf={loadOf} maxLoad={maxLoad} dayStatus={dayStatus} />
+          <WorkloadHeat assignments={assignments} courses={courses} today={today} />
         </>
       )}
 

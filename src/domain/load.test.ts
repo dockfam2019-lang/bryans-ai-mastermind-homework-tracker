@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { loadByDay, peakDay, remainingMinutes } from './load'
+import { loadByCourse, loadByDay, peakDay, remainingMinutes } from './load'
 import type { Assignment } from './types'
 
 function make(over: Partial<Assignment>): Assignment {
@@ -45,5 +45,22 @@ describe('loadByDay', () => {
     const load = loadByDay([make({ dueDate: '2026-11-13', estimatedMinutes: 90 }), make({ dueDate: '2026-11-12', estimatedMinutes: 60 })], '2026-11-10', 4)
     expect(load.map((d) => d.minutes)).toEqual([20, 50, 50, 30])
     expect(peakDay(load)?.date).toBe('2026-11-11') // first of the tied maximums
+  })
+})
+
+describe('loadByCourse', () => {
+  it('splits the load by class, busiest first, and keeps classes with no work', () => {
+    const work = [
+      make({ id: '1', courseId: 'math', dueDate: '2026-11-10', estimatedMinutes: 30 }),
+      make({ id: '2', courseId: 'chem', dueDate: '2026-11-12', estimatedMinutes: 90 }),
+      make({ id: '3', courseId: 'chem', dueDate: '2026-11-11', estimatedMinutes: 60, status: 'done' }),
+    ]
+    const rows = loadByCourse(work, [{ id: 'math' }, { id: 'chem' }, { id: 'art' }], '2026-11-10', 7)
+    expect(rows.map((r) => r.course.id)).toEqual(['chem', 'math', 'art'])
+    expect(rows[0].total).toBeCloseTo(90)
+    expect(rows[0].days[2].minutes).toBeCloseTo(30) // spread over the three days ending on the due date
+    expect(rows[1].days[0].minutes).toBe(30)
+    expect(rows[2].total).toBe(0)
+    expect(rows[2].days).toHaveLength(7)
   })
 })

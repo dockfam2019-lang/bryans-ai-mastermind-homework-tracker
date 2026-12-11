@@ -2,7 +2,7 @@ import { formatTime, weekday, DAY_SHORT } from '../../domain/dates'
 import type { Assignment, Course } from '../../domain/types'
 import { itemStatus } from '../../domain/status'
 
-interface Slot { course: Course; start: string; end: string }
+interface Slot { course: Course; start: string; end: string; room?: string }
 
 /**
  * Your week as class tiles (one column per school day). Each tile shows how much open work that
@@ -14,7 +14,7 @@ export function ClassWeek({ courses, assignments, now, today, selected, onSelect
   const byDay = new Map<number, Slot[]>()
   for (const course of courses) {
     for (const m of course.schedule.meetings) {
-      for (const d of m.days) byDay.set(d, [...(byDay.get(d) ?? []), { course, start: m.start, end: m.end }])
+      for (const d of m.days) byDay.set(d, [...(byDay.get(d) ?? []), { course, start: m.start, end: m.end, room: m.room }])
     }
   }
   const days = [...byDay.keys()].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)) // Monday first
@@ -49,9 +49,11 @@ export function ClassWeek({ courses, assignments, now, today, selected, onSelect
                   key={s.course.id + s.start} type="button" className="classtile" aria-pressed={pressed}
                   style={{ ['--c' as string]: s.course.color }}
                   onClick={() => onSelect(pressed ? '' : s.course.id)}
+                  title={s.course.teacher ? `${s.course.name} with ${s.course.teacher}` : undefined}
                 >
-                  <small className="mono">{formatTime(s.start)}</small>
+                  <small className="mono">{`${formatTime(s.start)}–${formatTime(s.end)}`}</small>
                   <b>{s.course.name}</b>
+                  {(s.room || s.course.teacher) && <small className="classtile-meta">{[s.room && (/^\d/.test(s.room) ? `Rm ${s.room}` : s.room), s.course.teacher].filter(Boolean).join(' · ')}</small>}
                   {n > 0 && <span className={`classtile-n${o ? ' late' : ''}`}>{n}<span className="sr-only">{` open${o ? `, ${o} overdue` : ''}`}</span></span>}
                 </button>
               )

@@ -767,3 +767,66 @@ button.gear:hover { background: var(--fill-strong); }
 /* tiles breathe a little more on wide screens */
 @media (min-width: 901px) { .tile { padding: 20px 22px; } }
 a.btn, .tile p a.btn { text-decoration: none; color: var(--bg); } a.btn.ghost { color: var(--text); }
+
+/* ---------- liquid glass (inspired by Apple's 2025 glass material) ----------
+   Stronger saturation so color underneath bleeds through, a light rim that is brighter at the top-left,
+   and a soft highlight that follows the pointer (--mx/--my set by useGlassLight). Fallbacks above still apply. */
+.tile.glass, .navpill, .quicklog, .installbar { position: relative; isolation: isolate; }
+.glass {
+  background: linear-gradient(155deg, color-mix(in srgb, var(--text) 13%, transparent), color-mix(in srgb, var(--text) 4%, transparent) 55%, color-mix(in srgb, var(--text) 8%, transparent));
+  border-color: transparent !important;
+  backdrop-filter: blur(12px) saturate(175%);
+  -webkit-backdrop-filter: blur(12px) saturate(175%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), inset 0 -10px 24px -18px rgba(255, 255, 255, 0.18), 0 24px 60px -30px rgba(0, 0, 0, 0.85);
+}
+@media (max-width: 640px) { .glass { backdrop-filter: blur(8px) saturate(160%); -webkit-backdrop-filter: blur(8px) saturate(160%); } }
+.glass::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 1;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.08) 38%, rgba(255, 255, 255, 0.04) 62%, rgba(255, 255, 255, 0.28));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
+}
+.glass::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
+  background: radial-gradient(260px circle at var(--mx, 22%) var(--my, -10%), rgba(255, 255, 255, 0.11), transparent 65%);
+  transition: background 0.08s linear;
+}
+:root[data-theme='light'] .glass::before { background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.3) 40%, rgba(20, 23, 28, 0.06) 70%, rgba(255, 255, 255, 0.7)); }
+@media (prefers-reduced-transparency: reduce) { .glass::after { display: none; } }
+.toast.glass::before, .toast.glass::after { display: none; }
+
+/* the nav's glass lens slides to the page you are on */
+.navpill a, .navpill .gear { position: relative; z-index: 2; }
+.navlens {
+  position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; border-radius: 999px;
+  width: var(--lens-w, 0); height: var(--lens-h, 0); transform: translate(var(--lens-x, 0), var(--lens-y, 0)); opacity: var(--lens-o, 0);
+  background: linear-gradient(180deg, #fffdf8, #e9e5dc);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -2px 6px rgba(0, 0, 0, 0.12), 0 6px 18px -6px rgba(255, 178, 62, 0.45);
+}
+.navpill a[aria-current='page'] { background: transparent !important; }
+@media (prefers-reduced-motion: no-preference) {
+  .navlens { transition: transform 0.5s cubic-bezier(0.3, 1.35, 0.5, 1), width 0.5s cubic-bezier(0.3, 1.35, 0.5, 1), height 0.3s, opacity 0.2s; }
+}
+@media (max-width: 640px) {
+  .navlens { border-radius: 18px; background: linear-gradient(180deg, color-mix(in srgb, var(--text) 18%, transparent), color-mix(in srgb, var(--text) 8%, transparent));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 8px 20px -8px rgba(255, 178, 62, 0.35); }
+}
+:root[data-theme='light'] .navlens { background: #14171c; }
+:root[data-theme='light'] .navpill a[aria-current='page'] { color: #fff; }
+
+/* class tiles: time range, room and teacher */
+.classtile-meta { font-size: 0.68rem !important; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* workload heat map */
+.heatmap-tile { margin-top: 16px; }
+.heathead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+table.whm { border-collapse: separate; border-spacing: 4px; width: 100%; min-width: 640px; }
+.whm thead th { font: 500 0.62rem var(--font-mono); color: var(--muted); text-transform: uppercase; text-align: center; padding: 0 0 4px; }
+.whm thead th span, .whm thead th b { display: block; } .whm thead th b { font: 700 0.95rem var(--font-ui); color: var(--text); text-transform: none; }
+.whm thead th.is-today b { color: var(--accent); } .whm thead th.is-weekend { opacity: 0.6; }
+.whm tbody th { text-align: left; font-weight: 600; font-size: 0.86rem; white-space: nowrap; padding-right: 10px; }
+.whm td { padding: 0; height: 34px; }
+.whm td i { display: block; height: 100%; border-radius: 8px; background: var(--fill); }
+.whm td i.on { background: var(--c); box-shadow: 0 0 14px -2px color-mix(in srgb, var(--c) 70%, transparent); }
+.whm .tot { text-align: right; white-space: nowrap; padding-left: 8px; font-size: 0.7rem; }
+@media (max-width: 640px) { .navpill.glass { background: color-mix(in srgb, var(--bg) 93%, transparent) !important; backdrop-filter: blur(14px) saturate(160%); -webkit-backdrop-filter: blur(14px) saturate(160%); } }

@@ -1,4 +1,5 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+import { useGlassLight, useNavLens } from '../ui/liquidGlass'
 import { Icon, type IconName } from '../ui/icons'
 import { repo } from '../data'
 import { DailyCheckIn } from '../features/checkin/DailyCheckIn'
@@ -83,10 +84,14 @@ export function App() {
   usePushSync()
   const route = useHashRoute(DEFAULT_ROUTE)
   const head = route.split('/')[0]
+  const navRef = useRef<HTMLElement>(null)
+  useNavLens(navRef, head)
+  useGlassLight()
   return (
     <div className="shell">
       <header className="topbar">
-        <nav className="navpill glass" aria-label="Main">
+        <nav ref={navRef} className="navpill glass" aria-label="Main">
+          <span className="navlens" aria-hidden="true" />
           {ROUTES.filter((r) => r.nav).map((r) => (
             <a key={r.path} href={`#/${r.path}`} aria-current={head === r.path ? 'page' : undefined}><Icon name={r.path as IconName} /><span>{r.label}</span></a>
           ))}

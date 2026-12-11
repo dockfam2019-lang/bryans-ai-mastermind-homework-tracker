@@ -47,3 +47,19 @@ export function loadByDay(assignments: Assignment[], start: LocalDate, days: num
 export function peakDay(load: DayLoad[]): DayLoad | undefined {
   return load.reduce<DayLoad | undefined>((best, d) => (!best || d.minutes > best.minutes ? d : best), undefined)
 }
+
+export interface CourseLoad<C> {
+  course: C
+  days: DayLoad[]
+  total: number
+}
+
+/** The same workload model as loadByDay, split by class: one row per course, busiest first. */
+export function loadByCourse<C extends { id: string }>(assignments: Assignment[], courses: C[], start: LocalDate, days: number): CourseLoad<C>[] {
+  return courses
+    .map((course) => {
+      const rows = loadByDay(assignments.filter((a) => a.courseId === course.id), start, days)
+      return { course, days: rows, total: rows.reduce((s, d) => s + d.minutes, 0) }
+    })
+    .sort((a, b) => b.total - a.total)
+}
