@@ -99,7 +99,7 @@ export function VoicePanel({ courses, today, aiEnabled, onEdit }: { courses: Cou
 
         {state.kind === 'listening' && (
           <>
-            <p className="listening" role="status"><span className="pulse" aria-hidden="true" /> Listening…</p>
+            <p className="listening" role="status"><span className="livedot" aria-hidden="true" /> Listening…</p>
             <p className="transcript" aria-live="polite">{state.final}{state.interim && <span className="interim"> {state.interim}</span>}{!state.final && !state.interim && <span className="sub">Start talking. Your words show up here.</span>}</p>
             <div className="actions">
               <button className="btn" type="button" onClick={finish}>Done, add it</button>

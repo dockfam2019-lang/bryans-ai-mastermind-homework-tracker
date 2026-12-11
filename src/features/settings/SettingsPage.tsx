@@ -58,7 +58,9 @@ export function SettingsPage() {
         <h1>Settings</h1>
         <p>Everything you add is stored in this browser. Nothing is sent anywhere.</p>
       </div>
-      <div className="form">
+      <div className="setgrid">
+      <section className="tile setcard form" aria-label="You and the look">
+        <h2>You and the look</h2>
         <div className="field">
           <label htmlFor="your-name" className="mono">Your name</label>
           <input id="your-name" defaultValue={settings.name ?? ''} maxLength={40} placeholder="For greetings" onChange={(e) => void repo.settings.put({ ...settings, name: e.target.value.slice(0, 40) || undefined })} />
@@ -79,6 +81,13 @@ export function SettingsPage() {
           </div>
         </div>
         <div className="field">
+          <label htmlFor="rotation" className="mono">First A day (for A/B rotating classes)</label>
+          <input id="rotation" type="date" value={settings.rotationStart ?? ''} onChange={(e) => setRotation(e.target.value)} />
+        </div>
+      </section>
+      <section className="tile setcard form" aria-label="Reminders and notifications">
+        <h2>Reminders and notifications</h2>
+        <div className="field">
           <span className="mono" id="rem-label">Reminders</span>
           <div className="seg" role="group" aria-labelledby="rem-label">
             <button type="button" aria-pressed={settings.notifications} onClick={() => setReminders(true)}>On</button>
@@ -91,6 +100,9 @@ export function SettingsPage() {
         </div>
         <CheckInSettings settings={settings} />
         <PushSettings settings={settings} />
+      </section>
+      <section className="tile setcard form" aria-label="Extras">
+        <h2>Extras</h2>
         <div className="field">
           <span className="mono" id="game-label">Game layer (XP, levels, badges, quests)</span>
           <div className="seg" role="group" aria-labelledby="game-label">
@@ -99,11 +111,10 @@ export function SettingsPage() {
           </div>
           <p className="sub">Optional and never punishing: no XP is lost for a missed day, and nothing nags you.</p>
         </div>
-        <div className="field">
-          <label htmlFor="rotation" className="mono">First A day (for A/B rotating classes)</label>
-          <input id="rotation" type="date" value={settings.rotationStart ?? ''} onChange={(e) => setRotation(e.target.value)} />
-        </div>
         <AiSettings settings={settings} />
+      </section>
+      <section className="tile setcard form" aria-label="Your data">
+        <h2>Your data</h2>
         <DataTools />
         <div className="field">
           <span className="mono">Data</span>
@@ -118,6 +129,7 @@ export function SettingsPage() {
             <button className="btn danger" type="button" onClick={() => setConfirming(true)}>Delete all data</button>
           )}
         </div>
+      </section>
       </div>
     </>
   )

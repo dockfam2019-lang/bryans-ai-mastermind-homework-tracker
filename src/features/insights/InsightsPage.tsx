@@ -34,11 +34,13 @@ export function InsightsPage({ tab }: { tab: string }) {
         <p className="mono">Where your time goes</p>
         <h1>Insights</h1>
       </div>
-      <nav className="tabs" aria-label="Insights sections">
-        <a href="#/insights" aria-current={tab === '' ? 'page' : undefined}>Overview</a>
-        {showGame && <a href="#/insights/game" aria-current={tab === 'game' ? 'page' : undefined}>Game</a>}
-        {academy && <a href="#/insights/academy" aria-current={tab === 'academy' ? 'page' : undefined}>Academy</a>}
-      </nav>
+      {(showGame || academy) && (
+        <nav className="tabs" aria-label="Insights sections">
+          <a href="#/insights" aria-current={tab === '' ? 'page' : undefined}>Overview</a>
+          {showGame && <a href="#/insights/game" aria-current={tab === 'game' ? 'page' : undefined}>Game</a>}
+          {academy && <a href="#/insights/academy" aria-current={tab === 'academy' ? 'page' : undefined}>Academy</a>}
+        </nav>
+      )}
       {tab === 'academy' && academy ? <AcademyTab /> : tab === 'game' && showGame ? <GameTab game={d.game} /> : <Overview d={d} />}
     </>
   )
@@ -58,6 +60,8 @@ function Overview({ d }: { d: InsightsData }) {
   const focusThisWeek = d.focusSessions.filter((f) => f.localDate >= weekStart).reduce((s, f) => s + f.minutes, 0)
   const maxDay = Math.max(60, ...days.map((x) => x.schoolMin + x.hobbyMin + (x.gymMin ?? 0)))
   const anySleep = days.some((x) => x.sleepMin)
+  const total30 = load30.reduce((s, x) => s + x.minutes, 0)
+  const peak = peakDay(load30)
 
   async function recap() {
     const blob = await renderRecapPng(semesterRecap(d.game, d.hobbies))
@@ -67,29 +71,50 @@ function Overview({ d }: { d: InsightsData }) {
 
   return (
     <div className="bento">
-      <section className="tile span-12" aria-label="Weekly review">
+      <section className="tile kpi span-3" aria-label="Finished this week">
+        <h2>Finished this week</h2>
+        <div className="wide stat">{doneThisWeek}</div>
+        <p className="sub">{doneThisWeek === 1 ? 'assignment' : 'assignments'} · {open.length} still open</p>
+      </section>
+      <section className="tile kpi span-3" aria-label="Focus this week">
+        <h2>Focus this week</h2>
+        <div className="wide stat">{focusThisWeek ? hm(focusThisWeek) : '0m'}</div>
+        <p className="sub">{focusThisWeek ? 'in focus sessions' : 'Press “Start for 5 minutes” on Today'}</p>
+      </section>
+      <section className="tile kpi span-3" aria-label="Work ahead">
+        <h2>Work ahead · 30 days</h2>
+        <div className="wide stat">{hm(total30)}</div>
+        <p className="sub">about {hm(Math.round(total30 / 30))} a day</p>
+      </section>
+      <section className="tile kpi span-3" aria-label="Peak day">
+        <h2>Peak day</h2>
+        <div className="wide stat">{peak && peak.minutes > 0 ? DAY_SHORT[new Date(peak.date + 'T00:00:00').getDay()] : '–'}</div>
+        <p className="sub">{peak && peak.minutes > 0 ? `${hm(Math.round(peak.minutes))} of work lands then` : 'Nothing heavy coming up'}</p>
+      </section>
+
+      <section className="tile glass span-12" aria-label="Weekly review">
         <h2>Weekly review</h2>
-        <p>{withTone('review', d.settings.aiTone, `This week you finished ${doneThisWeek} ${doneThisWeek === 1 ? 'assignment' : 'assignments'}${focusThisWeek > 0 ? ` and focused for ${hm(focusThisWeek)}` : ''}.`)}</p>
-        {focusThisWeek === 0 && <p className="sub">No focus sessions yet this week. Press “Start for 5 minutes” on Today to begin one.</p>}
+        <p className="review-line">{withTone('review', d.settings.aiTone, `This week you finished ${doneThisWeek} ${doneThisWeek === 1 ? 'assignment' : 'assignments'}${focusThisWeek > 0 ? ` and focused for ${hm(focusThisWeek)}` : ''}.`)}</p>
         {d.hobbies.map((h) => <p key={h.id} className="sub">{weeklyReview(h.name, d.logs, h.id, d.today)}</p>)}
       </section>
 
       {hint && <section className="warn span-12" role="status" aria-label="A gentle check-in"><b>A gentle check-in.</b> {hint.message}</section>}
 
-      <section className="tile span-12" aria-label="Workload">
+      <section className="tile span-8" aria-label="Workload">
         <h2>Workload, next 30 days</h2>
-        <div className="wide stat">{hm(load30.reduce((s, x) => s + x.minutes, 0))}</div>
-        <PulseChart load={load30} today={d.today} peak={peakDay(load30)} />
-        <h2 style={{ marginTop: 8 }}>Heatmap, next 6 weeks</h2>
-        <div className="heat" style={{ gridTemplateColumns: 'repeat(6, 1fr)', maxWidth: 360 }} role="img" aria-label="Workload heatmap for the next six weeks">
+        <PulseChart load={load30} today={d.today} peak={peak} />
+      </section>
+      <section className="tile span-4" aria-label="Workload heatmap">
+        <h2>Heatmap, next 6 weeks</h2>
+        <div className="heat heat6" role="img" aria-label="Workload heatmap for the next six weeks">
           {load56.map((x) => {
             const ratio = x.minutes / capacityFor(x.date, perDay)
             const level = x.minutes === 0 ? 0 : ratio < 0.4 ? 1 : ratio < 0.8 ? 2 : ratio <= 1.1 ? 3 : 4
-            return <i key={x.date} className={`l${level}`} style={x.date < d.today ? { opacity: 0.3 } : undefined} title={`${x.date}: ${x.minutes} min of ${capacityFor(x.date, perDay)}`} />
+            return <i key={x.date} className={`l${level}${x.date === d.today ? ' is-today' : ''}`} style={x.date < d.today ? { opacity: 0.3 } : undefined} title={`${x.date}: ${x.minutes} min of ${capacityFor(x.date, perDay)}`} />
           })}
         </div>
         <div className="legend" aria-hidden="true"><span>lighter</span><i className="l1" /><i className="l2" /><i className="l3" /><i className="l4" /><span>heavier</span></div>
-        <p className="sub">Brighter gold means more work compared with the time you set aside. Bright days are the ones to start early for.</p>
+        <p className="sub">Brighter gold means more work compared with the time you set aside.</p>
       </section>
 
       <section className="tile span-6" aria-label="Balance of school, hobbies, gym and sleep">

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useGlassLight, useNavLens } from '../ui/liquidGlass'
+import { useCelebrate } from '../ui/celebrate'
 import { Icon, type IconName } from '../ui/icons'
 import { repo } from '../data'
 import { DailyCheckIn } from '../features/checkin/DailyCheckIn'
@@ -87,6 +88,8 @@ export function App() {
   const navRef = useRef<HTMLElement>(null)
   useNavLens(navRef, head)
   useGlassLight()
+  useCelebrate()
+  useEffect(() => { document.documentElement.dataset.route = head }, [head])
   return (
     <div className="shell">
       <header className="topbar">

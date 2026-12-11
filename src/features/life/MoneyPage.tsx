@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import { Donut } from '../../ui/Donut'
+
+const PALETTE = ['#ffb23e', '#6fb4ff', '#5fe1c2', '#ff8fb1', '#c9a7ff', '#ff9c7a', '#f3e27a', '#a7abb7']
 import { repo } from '../../data'
 import { addDays, relativeDay } from '../../domain/dates'
 import { CATEGORIES, DEFAULT_BUDGET_CENTS, formatMoney, formatMoneyShort, monthLabel, monthSummary, newestFirst, parseCents, spendingByCategory } from '../../domain/money'
@@ -124,14 +127,22 @@ function CategoryTile({ money, today }: { money: MoneyEntry[]; today: string }) 
     <section className="tile span-5" aria-label="Where it went this month">
       <h2>Where it went</h2>
       {rows.length === 0 ? <p className="sub">Your spending by category shows up here this month.</p> : (
-        <ul className="list">
-          {rows.map((r) => (
-            <li key={r.category}>
-              <span className="title"><b>{r.category}</b><span className="bar" style={{ marginTop: 6, display: 'block' }}><i style={{ width: `${(r.cents / max) * 100}%` }} /></span></span>
-              <span className="right">{formatMoney(r.cents)}</span>
-            </li>
-          ))}
-        </ul>
+        <div className="donutrow">
+          <Donut
+            parts={rows.map((r, i) => ({ key: r.category, value: r.cents, color: PALETTE[i % PALETTE.length] }))}
+            label={`Spending this month: ${rows.map((r) => `${r.category} ${formatMoney(r.cents)}`).join(', ')}`}
+            center={<><b className="wide">{formatMoney(rows.reduce((s, r) => s + r.cents, 0)).replace(/\.00$/, '')}</b><small>spent</small></>}
+          />
+          <ul className="list">
+            {rows.map((r, i) => (
+              <li key={r.category}>
+                <i className="dot" style={{ background: PALETTE[i % PALETTE.length] }} />
+                <span className="title"><b>{r.category}</b><span className="bar" style={{ marginTop: 6, display: 'block' }}><i style={{ width: `${(r.cents / max) * 100}%`, background: PALETTE[i % PALETTE.length] }} /></span></span>
+                <span className="right">{formatMoney(r.cents)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </section>
   )

@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Gauge } from '../../ui/Gauge'
+import { CountUp } from '../../ui/motion'
 import { repo } from '../../data'
 import { addDays, DAY_SHORT, fromLocalDate } from '../../domain/dates'
 import { cleanFood, dayTotals, DEFAULT_CALORIES, DEFAULT_PROTEIN, lastSevenDays, mealForTime, MEALS, proteinStreak, recentFoods, share, type RecentFood } from '../../domain/food'
@@ -41,15 +43,26 @@ function TodayTile({ food, today, calGoal, proGoal, settings }: { food: FoodEntr
   return (
     <section className="tile span-12" aria-label="Today’s totals">
       <h2>Today</h2>
-      <div className="foodstats">
-        <div className="progress">
-          <div className="statline"><span className="wide stat">{num(t.calories)}<small> / {num(calGoal)}</small></span><span className="mono">calories</span></div>
-          <span className="bar thick" role="img" aria-label={`${num(t.calories)} of ${num(calGoal)} calories`}><i style={{ width: `${share(t.calories, calGoal) * 100}%` }} /></span>
+      <div className="gauges">
+        <div className="gaugebox">
+          <Gauge value={t.calories} goal={calGoal} color="var(--accent)" label={`${num(t.calories)} of ${num(calGoal)} calories`}>
+            <b className="wide"><CountUp value={t.calories} format={num} /></b>
+            <small>/ {num(calGoal)}</small>
+          </Gauge>
+          <span className="mono">Calories · {Math.round(share(t.calories, calGoal) * 100)}%</span>
         </div>
-        <div className="progress">
-          <div className="statline"><span className="wide stat">{num(t.protein)}<small> / {num(proGoal)} g</small></span><span className="mono">protein</span></div>
-          <span className="bar thick teal" role="img" aria-label={`${num(t.protein)} of ${num(proGoal)} grams of protein`}><i style={{ width: `${share(t.protein, proGoal) * 100}%` }} /></span>
+        <div className="gaugebox">
+          <Gauge value={t.protein} goal={proGoal} color="var(--accent-3)" label={`${num(t.protein)} of ${num(proGoal)} grams of protein`}>
+            <b className="wide"><CountUp value={t.protein} format={num} /></b>
+            <small>/ {num(proGoal)} g</small>
+          </Gauge>
+          <span className="mono">Protein · {Math.round(share(t.protein, proGoal) * 100)}%</span>
         </div>
+        <dl className="gaugefacts">
+          <div><dt>{calLeft >= 0 ? 'Calories left' : 'Calories over'}</dt><dd className="wide"><CountUp value={Math.abs(calLeft)} format={num} /></dd></div>
+          <div><dt>Protein to go</dt><dd className="wide"><CountUp value={proLeft} format={num} /><small> g</small></dd></div>
+          <div><dt>Logged today</dt><dd className="wide">{t.count}<small>{t.count === 1 ? ' food' : ' foods'}</small></dd></div>
+        </dl>
       </div>
       <p className="sub">
         {t.count === 0 ? 'Nothing logged yet today.' : proLeft === 0 ? 'Protein goal reached. ' : `${num(proLeft)} g of protein to go. `}

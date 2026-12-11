@@ -24,7 +24,8 @@ export function dismissToast(id: number) {
 
 export function showToast(message: string, opts: { actionLabel?: string; onAction?: () => void; ms?: number } = {}): number {
   const id = nextId++
-  toasts = [...toasts, { id, message, actionLabel: opts.actionLabel, onAction: opts.onAction }]
+  // at most three on screen: the oldest makes way (its timer still clears it)
+  toasts = [...toasts, { id, message, actionLabel: opts.actionLabel, onAction: opts.onAction }].slice(-3)
   emit()
   setTimeout(() => dismissToast(id), opts.ms ?? (opts.onAction ? 7000 : 4000))
   return id
