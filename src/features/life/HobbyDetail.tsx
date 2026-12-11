@@ -4,7 +4,7 @@ import { computeStreak } from '../../domain/streaks'
 import type { Hobby, Log } from '../../domain/types'
 import { useBlobUrl } from '../../ui/useBlobUrl'
 import { removeLog } from './actions'
-import { HeatGrid } from './HeatGrid'
+import { ActivityWave } from './ActivityWave'
 import type { HobbyData } from './HobbyCard'
 
 function fmtDate(d: string) {
@@ -56,7 +56,7 @@ export function HobbyDetail({ hobby, data, onEdit, onCheckIn }: { hobby: Hobby; 
         </section>
         <section className="tile span-12" aria-label="Heatmap">
           <h2>Last 26 weeks</h2>
-          <HeatGrid cells={heatCells(mine, today, 26, weekStart)} today={today} label={`${hobby.name} last 26 weeks`} columns={26} />
+          <ActivityWave cells={heatCells(mine, today, 26, weekStart)} today={today} label={`${hobby.name} last 26 weeks`} color={hobby.color} />
           <p className="sub">Every good day stays on the map, even after a break.</p>
         </section>
 

@@ -6,7 +6,7 @@ import type { Hobby } from '../../domain/types'
 import { useLive, useNow } from '../../ui/hooks'
 import { pauseAll, resumeAll } from './actions'
 import { CheckInDialog } from './CheckInDialog'
-import { HeatGrid } from './HeatGrid'
+import { ActivityWave } from './ActivityWave'
 import { HobbyCard, type HobbyData } from './HobbyCard'
 import { HobbyDetail } from './HobbyDetail'
 import { HobbyForm } from './HobbyForm'
@@ -106,8 +106,8 @@ function LifeContent({ sub }: { sub: string }) {
       ) : (
         <div className="bento">
           <section className="tile span-12" aria-label="Year view">
-            <h2>All hobbies, past year</h2>
-            <HeatGrid cells={heatCells(logs.filter((l) => active.some((h) => h.id === l.hobbyId)), today, 53, settings.weekStart)} today={today} label="All hobbies over the past year" columns={53} />
+            <h2>All hobbies · last 6 months</h2>
+            <ActivityWave cells={heatCells(logs.filter((l) => active.some((h) => h.id === l.hobbyId)), today, 26, settings.weekStart)} today={today} label="All hobbies over the last six months" />
           </section>
           {active.map((h) => (
             <HobbyCard key={h.id} hobby={h} data={data} onDetails={(x) => setChecking(x)} />

@@ -2,7 +2,7 @@ import { cadenceLabel, heatCells, thisWeekLabel } from '../../domain/hobbies'
 import { computeStreak, freezesLeft, weekProgress } from '../../domain/streaks'
 import type { Hobby, Log, Pause } from '../../domain/types'
 import { checkIn, freezeYesterday } from './actions'
-import { HeatGrid } from './HeatGrid'
+import { ActivityWave } from './ActivityWave'
 
 export interface HobbyData { logs: Log[]; pauses: Pause[]; today: string; weekStart: 0 | 1 }
 
@@ -34,7 +34,7 @@ export function HobbyCard({ hobby, data, onDetails }: { hobby: Hobby; data: Hobb
         <span className="sub">{progress.value} of {progress.target} {progress.unit} this week ({thisWeekLabel(weekStart)})</span>
       </div>
 
-      <HeatGrid cells={heatCells(mine, today, 20, weekStart)} today={today} label={`${hobby.name} last 20 weeks`} columns={20} />
+      <ActivityWave cells={heatCells(mine, today, 16, weekStart)} today={today} label={`${hobby.name} last 16 weeks`} color={hobby.color} compact />
 
       {streak.atRisk && (
         <p className="sub note">

@@ -14,6 +14,7 @@ import { capacityFor, DEFAULT_STUDY_MINUTES } from '../../domain/scheduler'
 import { burnoutHint, moodTrend, WELLBEING_NOTE } from '../../domain/wellbeing'
 import { showToast } from '../../ui/toast'
 import { PulseChart } from '../today/PulseChart'
+import { LoadClock } from './LoadClock'
 import { AcademyTab } from './AcademyTab'
 import { useAcademyAvailable } from '../../net/academy'
 import { GameTab } from './GameTab'
@@ -50,7 +51,7 @@ function Overview({ d }: { d: InsightsData }) {
   const perDay = d.settings.studyMinutesPerDay ?? DEFAULT_STUDY_MINUTES
   const open = d.assignments.filter((a) => a.status !== 'done')
   const load30 = loadByDay(d.assignments, d.today, 30)
-  const load56 = loadByDay(d.assignments, startOfWeek(d.today, d.settings.weekStart), 42)
+  const load42 = loadByDay(d.assignments, d.today, 42)
   const days = balanceByDay(d.focusSessions, d.logs, d.today, 7, { gym: d.gym, sleep: d.sleep })
   const dueSoon = open.filter((a) => a.dueDate <= addDays(d.today, 3)).length
   const nudge = balanceNudge(days, dueSoon)
@@ -104,17 +105,10 @@ function Overview({ d }: { d: InsightsData }) {
         <h2>Workload, next 30 days</h2>
         <PulseChart load={load30} today={d.today} peak={peak} />
       </section>
-      <section className="tile span-4" aria-label="Workload heatmap">
-        <h2>Heatmap, next 6 weeks</h2>
-        <div className="heat heat6" role="img" aria-label="Workload heatmap for the next six weeks">
-          {load56.map((x) => {
-            const ratio = x.minutes / capacityFor(x.date, perDay)
-            const level = x.minutes === 0 ? 0 : ratio < 0.4 ? 1 : ratio < 0.8 ? 2 : ratio <= 1.1 ? 3 : 4
-            return <i key={x.date} className={`l${level}${x.date === d.today ? ' is-today' : ''}`} style={x.date < d.today ? { opacity: 0.3 } : undefined} title={`${x.date}: ${x.minutes} min of ${capacityFor(x.date, perDay)}`} />
-          })}
-        </div>
-        <div className="legend" aria-hidden="true"><span>lighter</span><i className="l1" /><i className="l2" /><i className="l3" /><i className="l4" /><span>heavier</span></div>
-        <p className="sub">Brighter gold means more work compared with the time you set aside.</p>
+      <section className="tile span-4" aria-label="Load clock">
+        <h2>Load clock · next 6 weeks</h2>
+        <LoadClock load={load42} today={d.today} capacity={(date) => capacityFor(date, perDay)} />
+        <p className="sub">Each spoke is a day, starting at the top with today. Longer and warmer means more work for the time you set aside.</p>
       </section>
 
       <section className="tile span-6" aria-label="Balance of school, hobbies, gym and sleep">
