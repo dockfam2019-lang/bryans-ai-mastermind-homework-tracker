@@ -68,7 +68,7 @@ export function SettingsPage() {
         <div className="field">
           <span className="mono" id="theme-label">Theme</span>
           <div className="seg" role="group" aria-labelledby="theme-label">
-            {(['dark', 'light', 'system'] as ThemeSetting[]).map((t) => (
+            {(['paint', 'dark', 'light', 'system'] as ThemeSetting[]).map((t) => (
               <button key={t} type="button" aria-pressed={settings.theme === t} onClick={() => setTheme(t)}>{t[0].toUpperCase() + t.slice(1)}</button>
             ))}
           </div>

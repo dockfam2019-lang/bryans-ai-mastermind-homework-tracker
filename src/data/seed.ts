@@ -9,7 +9,7 @@ import type { Assignment, Attendance, GymSession, Hobby, Log, LocalDate, Setting
 import type { Repository } from './repository'
 
 export const DEFAULT_SETTINGS: Omit<Settings, 'createdAt' | 'updatedAt'> = {
-  id: 'main', theme: 'dark', weekStart: 0, gameEnabled: false, aiEnabled: false, aiTone: 'balanced', notifications: true, seeded: false,
+  id: 'main', theme: 'paint', paintIntroduced: true, weekStart: 0, gameEnabled: false, aiEnabled: false, aiTone: 'balanced', notifications: true, seeded: false,
 }
 
 export async function ensureSettings(repo: Repository): Promise<Settings> {

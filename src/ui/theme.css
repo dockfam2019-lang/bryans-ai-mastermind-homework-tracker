@@ -1085,3 +1085,118 @@ main:empty::after { content: 'Loading'; font: 500 0.85rem var(--font-ui); color:
 .lc-key li { display: inline-flex; align-items: center; gap: 6px; }
 .lc-key i { width: 12px; height: 4px; border-radius: 2px; display: inline-block; }
 .lc-key i.light { background: color-mix(in srgb, var(--accent) 55%, transparent); } .lc-key i.busy { background: var(--accent); } .lc-key i.over { background: var(--warm); }
+
+
+/* ==========================================================================================
+   PAINT theme: thick knife-spread paint for the ground, cream paint slabs for cards, and tiny
+   people with long shadows (inspired by palette-knife painting; all shapes drawn in code).
+   ========================================================================================== */
+:root { --tex-ground: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='f' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0026 0.016' numOctaves='4' seed='3' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='9' lighting-color='%23fff'%3E%3CfeDistantLight azimuth='225' elevation='42'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23f)'/%3E%3C/svg%3E"); --tex-strokes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='f' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.0022' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='7' lighting-color='%23fff'%3E%3CfeDistantLight azimuth='225' elevation='42'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23f)'/%3E%3C/svg%3E"); --tex-fine: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='f' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.045' numOctaves='4' seed='5' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='4' lighting-color='%23fff'%3E%3CfeDistantLight azimuth='225' elevation='42'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23f)'/%3E%3C/svg%3E"); }
+.paintscene { display: none; }
+:root[data-theme='paint'] {
+  --bg: #f7f3ea; --text: #13212b; --muted: #43525d;
+  --fill: rgba(19, 33, 43, 0.06); --fill-strong: rgba(19, 33, 43, 0.1);
+  --line: rgba(19, 33, 43, 0.16); --hairline: rgba(19, 33, 43, 0.08);
+  --glass: #f7f3ea; --glass-line: rgba(255, 255, 255, 0.8); --solid-glass: #f7f3ea;
+  --accent: #e07b12; --accent-2: #2563a8; --accent-3: #138a6a; --warm: #c8401c;
+  --ground: #9fd5ee; --ground-2: #bfe5f5; --ground-3: #f0e4c6;
+  --slab-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.75), inset 0 -3px 6px rgba(19, 33, 43, 0.07), 0 3px 0 -1px rgba(19, 33, 43, 0.08), 0 16px 26px -16px rgba(14, 40, 56, 0.55);
+  color-scheme: light;
+}
+:root[data-theme='paint'][data-route='map'] { --ground: #7fc3e2; --ground-2: #a3d6ec; }
+:root[data-theme='paint'][data-route='week'] { --ground: #ecdcb6; --ground-2: #9fd3ea; }
+:root[data-theme='paint'][data-route='school'] { --ground: #82c150; --ground-2: #a9d85e; --ground-3: #efe3c5; }
+:root[data-theme='paint'][data-route='life'] { --ground: #6fb558; --ground-2: #9ccf5c; --ground-3: #efe3c5; }
+:root[data-theme='paint'][data-route='insights'] { --ground: #eef2f4; --ground-2: #dde8ee; }
+:root[data-theme='paint'][data-route='settings'] { --ground: #efe6d6; --ground-2: #e6dac4; }
+
+:root[data-theme='paint'] { background: var(--ground); } :root[data-theme='paint'] body { background: transparent; }
+:root[data-theme='paint'] body::before { display: none; }
+:root[data-theme='paint'] .paintscene { display: block; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  background: var(--tex-ground) 0 0 / 1100px auto, var(--ground); background-blend-mode: soft-light; transition: background-color 0.6s; }
+.paint-strokes { position: absolute; inset: -30%; transform: rotate(-24deg); background: var(--tex-strokes) 0 0 / 900px auto; mix-blend-mode: soft-light; opacity: 0.85; }
+.paint-slab { position: absolute; border-radius: 46% 54% 42% 58% / 52% 44% 56% 48%;
+  background-image: var(--tex-strokes) !important; background-size: 700px auto !important; background-blend-mode: soft-light;
+  filter: drop-shadow(0 3px 0 rgba(255, 255, 255, 0.5)) drop-shadow(0 10px 14px rgba(14, 40, 56, 0.28)); }
+.paint-person { position: absolute; }
+.paint-person .fig-shadow { color: rgba(12, 36, 48, 0.34); }
+:root[data-route='insights'] .paint-person .fig-shadow { color: rgba(60, 90, 120, 0.28); }
+@media (prefers-reduced-motion: no-preference) {
+  .paint-person.drifts { animation: surf 46s linear infinite; }
+}
+@keyframes surf { 0% { translate: 0 0; } 50% { translate: -38px 26px; } 100% { translate: 0 0; } }
+@media (max-width: 640px) { .paint-person:nth-child(odd) { display: none; } .paint-person .fig { width: 30px; height: 30px; } }
+
+/* cards become thick cream slabs of paint */
+:root[data-theme='paint'] .tile, :root[data-theme='paint'] .navpill, :root[data-theme='paint'] .quicklog, :root[data-theme='paint'] .installbar,
+:root[data-theme='paint'] .glancecard, :root[data-theme='paint'] .tabs, :root[data-theme='paint'] .toast, :root[data-theme='paint'] .modal,
+:root[data-theme='paint'] .empty, :root[data-theme='paint'] .classtile, :root[data-theme='paint'] .overdue, :root[data-theme='paint'] .dock, :root[data-theme='paint'] .warn {
+  background: var(--tex-fine) 0 0 / 420px auto, #f7f3ea !important; background-blend-mode: soft-light !important;
+  border: 0 !important; box-shadow: var(--slab-shadow) !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important; color: var(--text);
+}
+:root[data-theme='paint'] .tile { border-radius: 30px 38px 28px 34px / 34px 28px 36px 30px; }
+:root[data-theme='paint'] .tile:nth-child(3n+2) { border-radius: 36px 28px 34px 30px / 28px 36px 30px 34px; }
+:root[data-theme='paint'] .tile:nth-child(3n) { border-radius: 28px 34px 38px 26px / 32px 30px 28px 36px; }
+:root[data-theme='paint'] .glass::before, :root[data-theme='paint'] .glass::after { display: none; }
+:root[data-theme='paint'] .tile:hover { transform: translateY(-2px) rotate(-0.15deg); }
+:root[data-theme='paint'] .overdue { background: var(--tex-fine) 0 0 / 420px auto, #fbe3d6 !important; box-shadow: inset 4px 0 0 var(--warm), var(--slab-shadow) !important; }
+:root[data-theme='paint'] .warn { background: var(--tex-fine) 0 0 / 420px auto, #fbe3d6 !important; }
+:root[data-theme='paint'] .classtile { border-left: 5px solid var(--c, var(--accent)) !important; }
+:root[data-theme='paint'] .glancecard { box-shadow: inset 0 4px 0 var(--c), var(--slab-shadow) !important; }
+:root[data-theme='paint'] .glancecard .mono { color: color-mix(in srgb, var(--c) 45%, #13212b); }
+:root[data-theme='paint'] input, :root[data-theme='paint'] select, :root[data-theme='paint'] textarea { background: rgba(19, 33, 43, 0.06); color: var(--text); }
+:root[data-theme='paint'] select option { color: #13212b; }
+:root[data-theme='paint'] .toast { box-shadow: inset 4px 0 0 var(--accent), var(--slab-shadow) !important; }
+
+/* headings painted straight onto the ground */
+:root[data-theme='paint'] .pagehead h1, :root[data-theme='paint'] .maphead h1 { color: #10202a; text-shadow: 0 2px 0 rgba(255, 255, 255, 0.35); }
+:root[data-theme='paint'] .pagehead.sky::before { display: none; }
+:root[data-theme='paint'] .pagehead > p, :root[data-theme='paint'] .pagehead .mono, :root[data-theme='paint'] .sectionhead h2, :root[data-theme='paint'] .glance > h2, :root[data-theme='paint'] .classweek-head .mono { color: #1d2e38; }
+:root[data-theme='paint'] .classweek-day > .mono { color: #1d2e38; }
+
+/* nav: a cream slab with an ink lens */
+:root[data-theme='paint'] .navpill { border-radius: 999px; }
+:root[data-theme='paint'] .navlens { background: #13212b; box-shadow: 0 6px 14px -6px rgba(14, 40, 56, 0.6); }
+:root[data-theme='paint'] .navpill a[aria-current='page'] { color: #f7f3ea; }
+@media (max-width: 640px) {
+  :root[data-theme='paint'] .navpill { border-radius: 26px; }
+  :root[data-theme='paint'] .navlens { background: #13212b; }
+  :root[data-theme='paint'] .navpill a[aria-current='page'] .icon { color: #ffb347; }
+}
+:root[data-theme='paint'] .tabs a[aria-current='page'] { background: #13212b; color: #f7f3ea; }
+
+/* the map is deep water: dark paint so the coloured balls glow */
+:root[data-theme='paint'] .graph { --text: #f4f1e8; --muted: #c4d6e0; --bg: #0f3a52; border: 0;
+  background: var(--tex-strokes) 0 0 / 800px auto, radial-gradient(70% 60% at 50% 45%, #1d6a92, #0f3a52) !important; background-blend-mode: soft-light, normal !important;
+  box-shadow: var(--slab-shadow); border-radius: 34px 40px 30px 38px / 38px 30px 40px 32px; }
+:root[data-theme='paint'] .starfield { opacity: 0.35; }
+:root[data-theme='paint'] .graph input { background: rgba(255, 255, 255, 0.14); color: #f4f1e8; }
+:root[data-theme='paint'] .graph .btn.ghost { background: rgba(255, 255, 255, 0.16); color: #f4f1e8; }
+:root[data-theme='paint'] .graph .maphint { color: #d8e6ee; }
+:root[data-theme='paint'] .mappanel { --text: #13212b; --muted: #43525d; --bg: #f7f3ea; color: #13212b; }
+
+/* Life's coloured material cards turn into thick coloured paint with a cream slab on top */
+:root[data-theme='paint'] .material { background-image: var(--tex-strokes), var(--mat) !important; background-size: 600px auto, 160% 160% !important; background-blend-mode: soft-light, normal !important; box-shadow: var(--slab-shadow) !important; }
+:root[data-theme='paint'] .material::after { display: none; }
+:root[data-theme='paint'] .matpane { background: var(--tex-fine) 0 0 / 420px auto, #f7f3ea; background-blend-mode: soft-light; color: #13212b; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: var(--slab-shadow); }
+:root[data-theme='paint'] .matpane h2, :root[data-theme='paint'] .matpane .mono, :root[data-theme='paint'] .matpane .sub, :root[data-theme='paint'] .matpane small { color: #43525d !important; }
+:root[data-theme='paint'] .matpane .btn { background: #13212b; color: #f7f3ea; }
+
+/* small fixes for light paint */
+:root[data-theme='paint'] .gauge-track { stroke: rgba(19, 33, 43, 0.08); }
+:root[data-theme='paint'] .wk-day, :root[data-theme='paint'] .lc-spoke.busy, :root[data-theme='paint'] .gauge-arc, :root[data-theme='paint'] .donut-seg, :root[data-theme='paint'] .sb-bar i { filter: none; }
+:root[data-theme='paint'] .burst i { box-shadow: none; }
+:root[data-theme='paint'] main:empty::after { color: #1d2e38; }
+:root[data-theme='paint'] .mc-d.is-today { background: #fbe3d6; }
+/* paint: bigger people, slightly deeper ground */
+:root[data-theme='paint'] .paintscene { filter: saturate(1.15); }
+:root[data-theme='paint'][data-route='today'] { --ground: #86c8e8; }
+:root[data-theme='paint'][data-route='school'] { --ground: #6fb646; }
+:root[data-theme='paint'][data-route='life'] { --ground: #5ea84a; }
+.paint-person .fig { width: 52px; height: 52px; }
+@media (max-width: 640px) { .paint-person .fig { width: 40px; height: 40px; } }
+/* text that sits straight on the painted ground needs ink, not grey */
+:root[data-theme='paint'] { --muted: #26343e; }
+:root[data-theme='paint'] input::placeholder, :root[data-theme='paint'] textarea::placeholder { color: #3a4852; }
+:root[data-theme='paint'] main input:not(.tile *), :root[data-theme='paint'] main select:not(.tile *) { background: rgba(247, 243, 234, 0.82); }

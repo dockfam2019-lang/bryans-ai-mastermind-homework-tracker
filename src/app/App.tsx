@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useGlassLight, useNavLens } from '../ui/liquidGlass'
 import { useCelebrate } from '../ui/celebrate'
+import { PaintScene } from '../ui/paint/PaintScene'
 import { Icon, type IconName } from '../ui/icons'
 import { repo } from '../data'
 import { DailyCheckIn } from '../features/checkin/DailyCheckIn'
@@ -24,15 +25,18 @@ function useTheme() {
   const settings = useLive(() => repo.settings.get('main'))
   useEffect(() => {
     const apply = () => {
-      const pref = settings?.theme ?? 'dark'
+      const pref = settings?.theme ?? 'paint'
+      if (pref === 'paint') { document.documentElement.dataset.theme = 'paint'; return }
       const dark = pref === 'system' ? window.matchMedia('(prefers-color-scheme: dark)').matches : pref === 'dark'
       document.documentElement.dataset.theme = dark ? 'dark' : 'light'
     }
     apply()
+    // one time: people who were on the old dark default get the painted look (Settings can switch back)
+    if (settings && !settings.paintIntroduced) void repo.settings.put({ ...settings, theme: settings.theme === 'dark' ? 'paint' : settings.theme, paintIntroduced: true })
     const mq = window.matchMedia('(prefers-color-scheme: dark)')
     mq.addEventListener('change', apply)
     return () => mq.removeEventListener('change', apply)
-  }, [settings?.theme])
+  }, [settings])
 }
 
 /** n = new assignment, t = today, m = map, l = log anything, / = search or quick add. Ignored while typing. */
@@ -92,6 +96,7 @@ export function App() {
   useEffect(() => { document.documentElement.dataset.route = head }, [head])
   return (
     <div className="shell">
+      <PaintScene route={head} />
       <header className="topbar">
         <nav ref={navRef} className="navpill glass" aria-label="Main">
           <span className="navlens" aria-hidden="true" />

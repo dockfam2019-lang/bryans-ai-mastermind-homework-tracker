@@ -332,10 +332,12 @@ export interface GameState extends Base {
   quests: { id: string; title: string; target: number; progress: number; weekOf: LocalDate }[]
 }
 
-export type ThemeSetting = 'dark' | 'light' | 'system'
+export type ThemeSetting = 'paint' | 'dark' | 'light' | 'system'
 
 export interface Settings extends Base {
   theme: ThemeSetting
+  /** Set once the painted look has been switched on for an existing user, so it only happens one time. */
+  paintIntroduced?: boolean
   weekStart: 0 | 1
   gameEnabled: boolean
   aiEnabled: boolean
