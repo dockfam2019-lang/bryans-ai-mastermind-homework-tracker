@@ -1200,3 +1200,14 @@ main:empty::after { content: 'Loading'; font: 500 0.85rem var(--font-ui); color:
 :root[data-theme='paint'] { --muted: #26343e; }
 :root[data-theme='paint'] input::placeholder, :root[data-theme='paint'] textarea::placeholder { color: #3a4852; }
 :root[data-theme='paint'] main input:not(.tile *), :root[data-theme='paint'] main select:not(.tile *) { background: rgba(247, 243, 234, 0.82); }
+/* paint v2: SVG knife swaths replace the flat texture; people drawn bigger by the scene */
+:root[data-theme='paint'] .paintscene { background: var(--ground); filter: none; }
+.paintcanvas { position: absolute; inset: 0; display: block; }
+.paint-person .fig { width: auto; height: auto; }
+.paint-person { margin: -40px 0 0 -40px; }
+@media (max-width: 640px) { .paint-person .fig { width: 58px; height: 58px; } }
+/* calendars sit on a cream slab so the paint never fights the grid */
+:root[data-theme='paint'] .timeline, :root[data-theme='paint'] .monthgrid, :root[data-theme='paint'] .whm-scroll {
+  background: var(--tex-fine) 0 0 / 420px auto, #f7f3ea; background-blend-mode: soft-light;
+  box-shadow: var(--slab-shadow); border-radius: 28px 34px 30px 26px / 30px 26px 34px 28px; padding: 10px;
+}
