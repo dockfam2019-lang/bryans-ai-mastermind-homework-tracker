@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { Icon, type IconName } from '../ui/icons'
 import { repo } from '../data'
 import { DailyCheckIn } from '../features/checkin/DailyCheckIn'
 import { CommandPalette, openPalette } from '../features/palette/CommandPalette'
@@ -87,12 +88,12 @@ export function App() {
       <header className="topbar">
         <nav className="navpill glass" aria-label="Main">
           {ROUTES.filter((r) => r.nav).map((r) => (
-            <a key={r.path} href={`#/${r.path}`} aria-current={head === r.path ? 'page' : undefined}>{r.label}</a>
+            <a key={r.path} href={`#/${r.path}`} aria-current={head === r.path ? 'page' : undefined}><Icon name={r.path as IconName} /><span>{r.label}</span></a>
           ))}
           <button className="gear" type="button" onClick={openPalette} aria-label="Quick actions" title="Quick actions (Ctrl+K)">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>
+            <Icon name="search" />
           </button>
-          <a className="gear" href="#/settings" aria-label="Settings" aria-current={head === 'settings' ? 'page' : undefined}>⚙</a>
+          <a className="gear" href="#/settings" aria-label="Settings" aria-current={head === 'settings' ? 'page' : undefined}><Icon name="settings" /></a>
         </nav>
       </header>
       <main>

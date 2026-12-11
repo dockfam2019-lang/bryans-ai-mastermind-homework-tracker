@@ -80,21 +80,24 @@ export function SchoolPage({ tab }: { tab: string }) {
 
   return (
     <>
-      <div className="pagehead">
-        <p className="mono">{`${assignments.filter((a) => a.status !== 'done').length} open · ${courses.length} courses`}</p>
-        <h1>School</h1>
+      <div className="pagehead split">
+        <div>
+          <p className="mono">{`${assignments.filter((a) => a.status !== 'done').length} open · ${courses.length} courses`}</p>
+          <h1>School</h1>
+        </div>
+        <div className="actions">
+          <button className="btn ghost" type="button" onClick={() => setSyllabus(true)}>Import syllabus</button>
+          <button className="btn ghost" type="button" onClick={() => setWizard(true)}>Set up semester</button>
+          <button className="btn" type="button" onClick={() => setDraft({ title: '' })}>New assignment</button>
+        </div>
       </div>
 
-      <nav className="tabs" aria-label="School sections">
+      <nav className="tabs subnav" aria-label="School sections">
         {TABS.map((t) => (
           <a key={t.id} href={`#/school${t.id ? `/${t.id}` : ''}`} aria-current={tab === t.id ? 'page' : undefined}>
             {t.label}{t.id === 'inbox' && pendingInbox > 0 ? ` (${pendingInbox})` : ''}
           </a>
         ))}
-        <span className="grow" />
-        <button className="btn ghost" type="button" onClick={() => setSyllabus(true)}>Import syllabus</button>
-        <button className="btn ghost" type="button" onClick={() => setWizard(true)}>Set up semester</button>
-        <button className="btn" type="button" onClick={() => setDraft({ title: '' })}>New assignment</button>
       </nav>
 
       {onSample && tab === '' && (

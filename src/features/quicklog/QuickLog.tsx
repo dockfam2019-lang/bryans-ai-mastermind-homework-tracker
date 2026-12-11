@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Icon } from '../../ui/icons'
 import { repo } from '../../data'
 import { toLocalDate } from '../../domain/dates'
 import { recentFoods } from '../../domain/food'
@@ -55,7 +56,7 @@ export function QuickLog() {
       <form onSubmit={(e) => { e.preventDefault(); read(text) }} className="qlrow">
         <label className="sr-only" htmlFor="quicklog">Log anything</label>
         <input id="quicklog" ref={input} value={listening ? heard : text} placeholder="Log anything: “ate 2 eggs and toast”, “spent 12 on lunch”, “bench 185 for 8”…" onChange={(e) => { setText(e.target.value); setPreview(null) }} readOnly={!!listening} />
-        {speechSupported() && <button type="button" className={`btn ghost mic${listening ? ' on' : ''}`} aria-pressed={!!listening} aria-label={listening ? 'Stop listening' : 'Say it'} onClick={() => void mic()}>{listening ? '■' : '🎙'}</button>}
+        {speechSupported() && <button type="button" className={`btn ghost mic${listening ? ' on' : ''}`} aria-pressed={!!listening} aria-label={listening ? 'Stop listening' : 'Say it'} onClick={() => void mic()}><Icon name={listening ? 'stop' : 'mic'} /></button>}
         <button className="btn" type="submit">Log</button>
       </form>
       {listening && <p className="sub" role="status">Listening… tap ■ when you are done.</p>}

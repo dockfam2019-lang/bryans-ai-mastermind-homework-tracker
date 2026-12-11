@@ -128,6 +128,20 @@ export function TodayPage() {
                 <span>{next.estimatedMinutes ? `~${next.estimatedMinutes} min` : 'no estimate'}</span>
                 {next.difficulty && <span>{`difficulty ${next.difficulty}/5`}</span>}
               </div>
+              {open.filter((a) => a.id !== next.id && !late.includes(a)).length > 0 && (
+                <div className="afterthat">
+                  <p className="mono">After that</p>
+                  <ul>
+                    {open.filter((a) => a.id !== next.id && !late.includes(a)).slice(0, 4).map((a) => (
+                      <li key={a.id}>
+                        <i className="dot" style={{ background: courseOf(a)?.color ?? 'var(--muted)' }} />
+                        <span className="grow">{a.title}</span>
+                        <span className="mono">{relativeDay(a.dueDate, today)}{a.dueTime ? ` · ${formatTime(a.dueTime)}` : ''}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               <div className="actions" style={{ marginTop: 'auto' }}>
                 <button className="btn" type="button" onClick={() => startFocus({ type: 'assignment', id: next.id, title: next.title }, { quick: true })}>Start for 5 minutes</button>
                 <button className="btn ghost" type="button" onClick={() => markDone(next)}>Mark done</button>

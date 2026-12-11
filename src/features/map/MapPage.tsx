@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Icon } from '../../ui/icons'
 import { repo } from '../../data'
 import { toLocalDate } from '../../domain/dates'
 import { AREA_META, buildLifeMap, neighbours, radius, seedPositions, settle, tick, type MapData, type MapLink, type MapNode } from '../../domain/lifemap'
@@ -195,9 +196,9 @@ function Graph({ nodes: fresh, links }: { nodes: MapNode[]; links: MapLink[] }) 
       <form className="graphtools" onSubmit={search}>
         <label className="sr-only" htmlFor="map-search">Find on the map</label>
         <input id="map-search" type="search" placeholder="Find…" value={query} onChange={(e) => setQuery(e.target.value)} />
-        <button type="button" className="btn ghost" aria-label="Zoom in" onClick={() => setView((v) => zoomAt(v, 0.8, v.x + v.w / 2, v.y + v.h / 2))}>+</button>
-        <button type="button" className="btn ghost" aria-label="Zoom out" onClick={() => setView((v) => zoomAt(v, 1.25, v.x + v.w / 2, v.y + v.h / 2))}>−</button>
-        <button type="button" className="btn ghost" onClick={() => { setView(fit(nodes)) }}>Fit</button>
+        <button type="button" className="btn ghost" aria-label="Zoom in" title="Zoom in" onClick={() => setView((v) => zoomAt(v, 0.8, v.x + v.w / 2, v.y + v.h / 2))}><Icon name="plus" /></button>
+        <button type="button" className="btn ghost" aria-label="Zoom out" title="Zoom out" onClick={() => setView((v) => zoomAt(v, 1.25, v.x + v.w / 2, v.y + v.h / 2))}><Icon name="minus" /></button>
+        <button type="button" className="btn ghost" aria-label="Fit" title="Fit everything in view" onClick={() => { setView(fit(nodes)) }}><Icon name="fit" /></button>
         <button type="button" className="btn ghost" onClick={() => { for (const n of nodes) n.fixed = false; seedPositions(nodes); settle(nodes, links); setView(fit(nodes)); setFrame((f) => f + 1) }}>Tidy</button>
       </form>
       <svg

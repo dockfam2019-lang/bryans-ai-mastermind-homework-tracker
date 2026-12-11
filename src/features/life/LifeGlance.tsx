@@ -18,18 +18,24 @@ export function LifeGlance({ today }: { today: string }) {
   const jStreak = journalStreak(journal, today)
   const next = upcoming(events, today)[0]
   const goal = sortGoals(goals.filter((g) => !g.doneAt && g.area !== 'someday'))[0]
-  const rows: { href: string; label: string; value: string; done?: boolean }[] = [
-    { href: '#/life/trackers', label: 'Trackers', value: active.length ? `${met.length} of ${active.length} goals met${active.length > met.length ? ` · next: ${active.find((m) => !met.includes(m))!.name}` : ''}` : 'Add water, steps, scripture study…', done: active.length > 0 && met.length === active.length },
-    { href: '#/life/journal', label: 'Journal', value: written ? `Written today${jStreak > 1 ? ` · ${jStreak} days in a row` : ''}` : jStreak ? `Not yet today · ${jStreak}-day streak to keep` : 'A few lines about today', done: written },
-    { href: '#/life/goals', label: 'Goal', value: goal ? `${goal.title} · ${Math.round(goalProgress(goal) * 100)}%` : 'Set a goal and break it into steps' },
-    { href: '#/life/goals', label: 'Next up', value: next ? `${next.event.title}${next.age ? ` turns ${next.age}` : ''} · ${countdownLabel(next.days).toLowerCase()}` : 'Count down to a trip, game or birthday' },
+  const rows: { href: string; label: string; value: string; done?: boolean; pct?: number; c: string }[] = [
+    { href: '#/life/trackers', label: 'Trackers', c: '#c9a7ff', pct: active.length ? met.length / active.length : undefined, value: active.length ? `${met.length} of ${active.length} goals met${active.length > met.length ? ` · next: ${active.find((m) => !met.includes(m))!.name}` : ''}` : 'Add water, steps, scripture study…', done: active.length > 0 && met.length === active.length },
+    { href: '#/life/journal', label: 'Journal', c: '#ff8fb1', value: written ? `Written today${jStreak > 1 ? ` · ${jStreak} days in a row` : ''}` : jStreak ? `Not yet today · ${jStreak}-day streak to keep` : 'A few lines about today', done: written },
+    { href: '#/life/goals', label: 'Goal', c: '#f3f1ec', pct: goal ? goalProgress(goal) : undefined, value: goal ? `${goal.title} · ${Math.round(goalProgress(goal) * 100)}%` : 'Set a goal and break it into steps' },
+    { href: '#/life/goals', label: 'Next up', c: '#ffb23e', value: next ? `${next.event.title}${next.age ? ` turns ${next.age}` : ''} · ${countdownLabel(next.days).toLowerCase()}` : 'Count down to a trip, game or birthday' },
   ]
   return (
-    <section className="tile glass glance" aria-label="Life at a glance" style={{ marginBottom: 12 }}>
-      <h2>Today in life</h2>
-      <ul className="list">
+    <section className="glance" aria-label="Life at a glance">
+      <h2 className="mono">Today in life</h2>
+      <ul className="glancegrid">
         {rows.map((r) => (
-          <li key={r.label}><a href={r.href} className="glancerow"><span className="mono">{r.label}</span><span className="title">{r.value}</span><span aria-hidden="true">{r.done ? '✓' : '›'}</span>{r.done && <span className="sr-only">done</span>}</a></li>
+          <li key={r.label}>
+            <a href={r.href} className={`glancecard${r.done ? ' is-done' : ''}`} style={{ ['--c' as string]: r.c }}>
+              <span className="mono">{r.label}{r.done && <span className="donetag"> ✓<span className="sr-only">done</span></span>}</span>
+              <span className="title">{r.value}</span>
+              {r.pct !== undefined && <span className="bar" aria-hidden="true"><i style={{ width: `${Math.round(r.pct * 100)}%`, background: 'var(--c)' }} /></span>}
+            </a>
+          </li>
         ))}
       </ul>
     </section>

@@ -668,3 +668,102 @@ button.gear:hover { background: var(--fill-strong); }
 .installbar span { flex: 1; min-width: 200px; font-size: 0.92rem; }
 .filebtn { position: relative; overflow: hidden; align-self: flex-start; cursor: pointer; }
 .filebtn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+/* ---------- polish pass (Dec 2026): icons, sub-navs, toasts, links, spacing ---------- */
+.icon { flex: none; display: block; }
+
+/* main nav: labels on desktop, icon over label on phones */
+.navpill a { display: inline-flex; align-items: center; gap: 6px; }
+.navpill a .icon { display: none; }
+.navpill .gear .icon { display: block; width: 17px; height: 17px; }
+.navpill .gear { display: inline-flex; align-items: center; justify-content: center; min-width: 38px; min-height: 36px; padding: 8px 10px; }
+@media (max-width: 640px) {
+  .topbar { padding: 0 8px calc(8px + env(safe-area-inset-bottom)); }
+  .navpill { background: color-mix(in srgb, var(--bg) 82%, transparent) !important; border-radius: 26px; padding: 5px !important; gap: 0 !important; box-shadow: 0 -10px 40px -10px rgba(0, 0, 0, 0.8); }
+  .navpill a:not(.gear) { flex: 1; flex-direction: column; gap: 3px; padding: 7px 2px 6px !important; border-radius: 18px; font-size: 0.64rem !important; letter-spacing: 0.01em; min-width: 0; }
+  .navpill a:not(.gear) .icon { display: block; width: 20px; height: 20px; }
+  .navpill a[aria-current='page'] { background: var(--fill-strong); color: var(--text); }
+  .navpill a[aria-current='page'] .icon { color: var(--accent); }
+  .navpill .gear { flex: none; min-width: 34px; padding: 8px 6px !important; }
+}
+
+/* section tabs: one quiet segmented strip that scrolls sideways instead of wrapping */
+.tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 2px; padding: 4px; width: fit-content; max-width: 100%;
+  background: var(--fill); border: 1px solid var(--hairline); border-radius: 999px; margin-bottom: 20px; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs a { flex: none; white-space: nowrap; padding: 7px 15px; color: var(--muted); font-size: 0.92rem; }
+.tabs a:hover { color: var(--text); background: var(--fill); }
+.tabs a[aria-current='page'] { background: var(--text); color: var(--bg); font-weight: 600; }
+.tabs .pager, .tabs .btn { flex: none; }
+@media (max-width: 640px) {
+  .tabs { width: auto; margin-inline: -4px; mask-image: linear-gradient(90deg, #000 85%, transparent); -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); }
+  .tabs a { padding: 7px 12px; font-size: 0.86rem; }
+}
+
+/* page headers with actions on the right */
+.pagehead.split { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.pagehead.split .actions { margin-bottom: 6px; }
+.pagehead .overdue { margin-top: 18px; }
+.sectionhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 28px 0 14px; }
+.sectionhead h2 { font-size: 0.72rem; }
+@media (max-width: 640px) { .pagehead.split .actions .btn { padding: 9px 14px; font-size: 0.85rem; } }
+
+/* text links: no browser blue, an accent underline instead */
+.linkbtn, .sub a, .pagehead p a, .tile p a { color: var(--text); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 70%, transparent); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.linkbtn:hover, .sub a:hover, .pagehead p a:hover, .tile p a:hover { text-decoration-color: var(--accent); color: var(--accent); }
+.pagehead .mono a { text-decoration-color: var(--line); }
+.pagehead > .sub { margin-top: 12px; }
+
+/* toasts: solid so nothing shows through; top-right on desktop so they never cover the content you are reading */
+.toast { background: var(--solid-glass) !important; border: 1px solid var(--line); box-shadow: inset 3px 0 0 var(--accent), 0 20px 50px -20px rgba(0, 0, 0, 0.8); backdrop-filter: none !important; -webkit-backdrop-filter: none !important; font-size: 0.92rem; }
+@media (min-width: 641px) { .toasts { left: auto; right: 20px; transform: none; top: 20px; bottom: auto; width: min(380px, calc(100vw - 40px)); } }
+@media (prefers-reduced-motion: no-preference) { .toast { animation: toastin 0.25s cubic-bezier(0.2, 0.7, 0.2, 1); } }
+@keyframes toastin { from { opacity: 0; transform: translateY(-6px); } }
+
+/* Today: the next-up hero lists what comes after it, so the tall tile is not empty */
+.afterthat { margin-top: 8px; border-top: 1px solid var(--hairline); padding-top: 12px; display: grid; gap: 8px; }
+.afterthat ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.afterthat li { display: flex; align-items: center; gap: 4px; padding: 7px 10px; border-radius: 12px; background: color-mix(in srgb, var(--text) 4%, transparent); font-size: 0.92rem; }
+.afterthat li .grow { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.afterthat li .mono { flex: none; font-size: 0.66rem; }
+
+/* Life: four glance cards instead of a list */
+.glance { margin-bottom: 12px; }
+.glance > h2 { margin-bottom: 10px; }
+.glancegrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 900px) { .glancegrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.glancecard { height: 100%; display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border-radius: 22px; text-decoration: none; color: var(--text);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 14%, transparent), color-mix(in srgb, var(--text) 3%, transparent) 60%);
+  border: 1px solid color-mix(in srgb, var(--c) 22%, transparent); }
+.glancecard .mono { color: color-mix(in srgb, var(--c) 75%, var(--text)); }
+.glancecard .title { font-weight: 600; line-height: 1.3; flex: 1; }
+.glancecard .bar { height: 5px; } .glancecard .bar i { border-radius: 3px; }
+.glancecard:hover { border-color: color-mix(in srgb, var(--c) 55%, transparent); }
+.glancecard.is-done { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-3) 50%, transparent); }
+
+/* Map: the graph fits the screen under the header */
+.maphead h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); }
+.graphsvg { height: clamp(420px, calc(100dvh - 340px), 780px); }
+.graphtools { align-items: center; }
+.graphtools .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; }
+.mappanel { background: var(--solid-glass); border: 1px solid var(--line); }
+@media (max-width: 640px) {
+  .maphead { flex-wrap: nowrap; align-items: center; }
+  .maphead .seg button { padding: 6px 12px; font-size: 0.85rem; }
+  .graphsvg { height: clamp(380px, calc(100dvh - 330px), 640px); }
+  .graphtools { flex-wrap: nowrap; gap: 4px; }
+  .graphtools input { flex: 1; width: auto; min-width: 0; }
+  .graphtools .btn { padding: 8px 10px; min-width: 36px; }
+  .maphint { font-size: 0.78rem; }
+}
+
+/* log-anything bar: slimmer, centred icon */
+.quicklog { padding: 8px; background: color-mix(in srgb, var(--text) 4%, transparent); border: 1px solid var(--hairline); }
+.qlrow input { background: transparent; padding: 10px 12px; }
+.qlrow input:focus-visible { outline: none; }
+.quicklog:focus-within { border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
+.btn.mic { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; min-width: 44px; padding: 0; align-self: center; }
+
+/* tiles breathe a little more on wide screens */
+@media (min-width: 901px) { .tile { padding: 20px 22px; } }
+a.btn, .tile p a.btn { text-decoration: none; color: var(--bg); } a.btn.ghost { color: var(--text); }

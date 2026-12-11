@@ -76,24 +76,27 @@ function LifeContent({ sub }: { sub: string }) {
   return (
     <>
       <div className="pagehead">
-        <p className="mono">{`${active.length} ${active.length === 1 ? 'hobby' : 'hobbies'}`}</p>
+        <p className="mono">Sleep · Gym · Food · Money · Hobbies</p>
         <h1>Life</h1>
         <p>{active.length > 0 ? weeklyReview(active[0].name, logs, active[0].id, today) : 'The things you do for you. A missed day is just data.'}</p>
       </div>
 
-      <div className="actions" style={{ marginBottom: 20 }}>
-        <button className="btn" type="button" onClick={() => setEditing({})}>Add hobby</button>
-        {openPause ? (
-          <button className="btn ghost" type="button" onClick={() => resumeAll(openPause, today)}>Resume from vacation</button>
-        ) : (
-          active.length > 0 && <button className="btn ghost" type="button" onClick={() => pauseAll(today)}>Pause everything (vacation)</button>
-        )}
-      </div>
-      {openPause && <p className="sub" style={{ marginBottom: 16 }}>Paused since {openPause.start}. Nothing counts against you right now.</p>}
-
       <QuickLog />
       <LifeGlance today={today} />
       <HealthTiles settings={settings} today={today} now={now} />
+
+      <div className="sectionhead">
+        <h2 className="mono">{`Hobbies · ${active.length}`}</h2>
+        <div className="actions">
+          <button className="btn" type="button" onClick={() => setEditing({})}>Add hobby</button>
+          {openPause ? (
+            <button className="btn ghost" type="button" onClick={() => resumeAll(openPause, today)}>Resume from vacation</button>
+          ) : (
+            active.length > 0 && <button className="btn ghost" type="button" onClick={() => pauseAll(today)}>Pause everything (vacation)</button>
+          )}
+        </div>
+      </div>
+      {openPause && <p className="sub" style={{ marginBottom: 16 }}>Paused since {openPause.start}. Nothing counts against you right now.</p>}
 
       {active.length === 0 ? (
         <div className="empty">
