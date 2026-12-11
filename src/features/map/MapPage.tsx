@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Icon } from '../../ui/icons'
+import { Starfield } from './Starfield'
 import { repo } from '../../data'
 import { toLocalDate } from '../../domain/dates'
 import { AREA_META, buildLifeMap, neighbours, radius, seedPositions, settle, tick, type MapData, type MapLink, type MapNode } from '../../domain/lifemap'
@@ -193,6 +194,7 @@ function Graph({ nodes: fresh, links }: { nodes: MapNode[]; links: MapLink[] }) 
 
   return (
     <div className="graph">
+      <Starfield />
       <form className="graphtools" onSubmit={search}>
         <label className="sr-only" htmlFor="map-search">Find on the map</label>
         <input id="map-search" type="search" placeholder="Find…" value={query} onChange={(e) => setQuery(e.target.value)} />

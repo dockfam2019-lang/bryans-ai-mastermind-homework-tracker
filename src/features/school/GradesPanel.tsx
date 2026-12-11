@@ -3,6 +3,7 @@ import { repo } from '../../data'
 import { courseAverage, DEFAULT_SCALE, letterFor, minForLetter, whatDoINeed } from '../../domain/grades'
 import type { Assignment, Course, GradingScale } from '../../domain/types'
 import { Modal } from '../../ui/Modal'
+import { ScoreBars } from './ScoreBars'
 import { showToast } from '../../ui/toast'
 
 type Ranges = GradingScale['ranges']
@@ -11,6 +12,7 @@ export function GradesPanel({ courses, assignments, scales }: { courses: Course[
   if (courses.length === 0) return <div className="empty"><p>No courses yet.</p><p className="sub">Add a course first, then record scores to see your average.</p></div>
   return (
     <div className="bento">
+      <ScoreBars courses={courses} assignments={assignments} />
       {courses.map((c) => (
         <CourseGrades key={c.id} course={c} assignments={assignments.filter((a) => a.courseId === c.id)} scale={scales.find((s) => s.id === c.gradingScaleId)} />
       ))}

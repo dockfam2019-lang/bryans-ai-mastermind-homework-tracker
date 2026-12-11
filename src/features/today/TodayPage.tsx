@@ -1,4 +1,6 @@
 import { repo } from '../../data'
+import { ComingUp } from './ComingUp'
+import { ConcentricRings } from '../../ui/Rings'
 import { summarizeOnTime, recentByType } from '../../domain/attendance'
 import { countdownWords, DAY_SHORT, dueAt, formatHM, formatTime, fromLocalDate, minutesOfDay, MONTH_SHORT, relativeDay, toLocalDate } from '../../domain/dates'
 import { examCards } from '../../domain/exams'
@@ -23,6 +25,11 @@ import { capacityCheck } from '../../domain/capacity'
 import { IntentionsTile } from './IntentionsTile'
 import { AcademyTile } from './AcademyTile'
 import { dailyRings } from '../../domain/rings'
+
+/** Which sky sits behind the Today header: it follows the clock. */
+function skyFor(hour: number): 'dawn' | 'day' | 'dusk' | 'night' {
+  return hour >= 5 && hour < 9 ? 'dawn' : hour >= 9 && hour < 16 ? 'day' : hour >= 16 && hour < 20 ? 'dusk' : 'night'
+}
 
 function markDone(a: Assignment) {
   return repo.assignments.put({ ...a, status: 'done', progress: 1, completedAt: Date.now() })
@@ -49,9 +56,10 @@ export function TodayPage() {
   const metricsAll = useLive(() => repo.metrics.all())
   const metricLogsAll = useLive(() => repo.metricLogs.all())
   const intentions = useLive(() => repo.intentions.all())
+  const lifeEvents = useLive(() => repo.events.all())
   const plan = usePlan()
 
-  if (!assignments || !courses || !attendance || !hobbies || !logs || !settings || !pauses || !blocks || !focusAll || !readingAll || !cardsAll || !gymAll || !sleepAll || !intentions || !plan) return null
+  if (!assignments || !courses || !attendance || !hobbies || !logs || !settings || !pauses || !blocks || !focusAll || !readingAll || !cardsAll || !gymAll || !sleepAll || !intentions || !plan || !lifeEvents) return null
 
   const courseOf = (a: Assignment): Course | undefined => courses.find((c) => c.id === a.courseId)
   // one shared rule decides overdue / due today / upcoming, so every screen agrees
@@ -64,6 +72,8 @@ export function TodayPage() {
   const nowMin = now.getHours() * 60 + now.getMinutes()
   const devotional = recentByType(attendance, 'devotional', 10)
   const onTime = summarizeOnTime(devotional)
+  const classAtt = summarizeOnTime(recentByType(attendance, 'class', 30))
+  const classPct = classAtt.total ? (classAtt.onTime + classAtt.late) / classAtt.total : null
   const habits = hobbies.filter((h) => !h.archived)
   const d = fromLocalDate(today)
   const classes = classesOn(courses, today, settings.rotationStart)
@@ -99,7 +109,7 @@ export function TodayPage() {
 
   return (
     <>
-      <div className="pagehead">
+      <div className="pagehead sky" data-sky={skyFor(now.getHours())}>
         <p className="mono">{`${DAY_SHORT[d.getDay()]} · ${MONTH_SHORT[d.getMonth()]} ${d.getDate()}`}</p>
         <h1>{headline.title}{headline.also && <small className="h1-also"> {headline.also}</small>}</h1>
         {late.length > 0 && <OverdueBanner items={late} now={now} />}
@@ -163,15 +173,21 @@ export function TodayPage() {
           {late.length > 0 && <p className="sub"><span className="tag-overdue">+ {late.length} overdue</span></p>}
         </section>
 
-        <section className="tile span-3" aria-label="Devotional on time">
+        <section className="tile span-3 devo" aria-label="Devotional on time">
           <h2>Devotional on time</h2>
-          <div className="wide stat">{onTime.pct === null ? '–' : `${onTime.pct}%`}</div>
+          <div className="devo-row">
+            <div className="wide stat">{onTime.pct === null ? '–' : `${onTime.pct}%`}</div>
+            <ConcentricRings size={92} label={`Devotional ${onTime.pct ?? 0}% on time${classPct !== null ? `, classes ${Math.round(classPct * 100)}% attended` : ''}`}
+              rings={[{ key: 'devo', value: onTime.pct === null ? null : onTime.pct / 100, color: 'var(--accent-3)' }, { key: 'class', value: classPct, color: 'var(--accent-2)' }]} />
+          </div>
+          {classPct !== null && <p className="sub ringkey"><i className="dot" style={{ background: 'var(--accent-3)' }} />Devotional · <i className="dot" style={{ background: 'var(--accent-2)' }} />Classes {Math.round(classPct * 100)}%</p>}
           <div className="ondots" role="img" aria-label={`${onTime.onTime} of ${onTime.total} recent devotionals on time`}>
             {devotional.map((r) => <i key={r.id} className={r.status === 'on-time' ? '' : r.status} title={`${r.localDate}: ${r.status}`} />)}
           </div>
         </section>
 
         <CushionTile result={capacity} today={today} />
+        <ComingUp today={today} assignments={assignments} courses={courses} events={lifeEvents} />
         <RingsTile rings={rings} />
         <AcademyTile />
         <IntentionsTile intentions={intentions} today={today} weekStart={settings.weekStart} />

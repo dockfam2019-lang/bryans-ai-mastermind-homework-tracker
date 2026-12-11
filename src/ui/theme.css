@@ -925,3 +925,119 @@ main:empty { min-height: 60vh; border-radius: var(--radius); background:
   linear-gradient(var(--fill), var(--fill)) 100% 332px / 50% 180px no-repeat; }
 @media (prefers-reduced-motion: no-preference) { main:empty { animation: shimmer 1.3s ease-in-out infinite; } }
 @keyframes shimmer { from { background-position: -50% 0, 0 0, 0 96px, 0 332px, 100% 332px; } to { background-position: 150% 0, 0 0, 0 96px, 0 332px, 100% 332px; } }
+
+/* ---------- inspiration batch: sky header, rings, coming up, score bars, starfield, pixel loader ---------- */
+/* Today: a sky that follows the clock, with faint geometric lines (one SVG, no images) */
+.pagehead.sky { position: relative; isolation: isolate; padding-top: 8px; }
+.pagehead.sky::before {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  left: calc(50% - 50vw); right: calc(50% - 50vw); top: -30px; height: 340px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='420' fill='none' stroke='white' stroke-opacity='.07'%3E%3Cpath d='M300 0v420M0 210h600M0 0l600 420M600 0L0 420'/%3E%3Crect x='170' y='90' width='260' height='240' rx='90'/%3E%3Crect x='40' y='20' width='120' height='110' rx='46'/%3E%3Crect x='440' y='20' width='120' height='110' rx='46'/%3E%3Crect x='40' y='290' width='120' height='110' rx='46'/%3E%3Crect x='440' y='290' width='120' height='110' rx='46'/%3E%3C/svg%3E") center / 900px auto no-repeat,
+    var(--sky);
+  -webkit-mask: linear-gradient(transparent, #000 22%, #000 40%, transparent); mask: linear-gradient(transparent, #000 22%, #000 40%, transparent);
+  opacity: 0.6;
+}
+.pagehead.sky[data-sky='dawn'] { --sky: linear-gradient(180deg, #e0894a, #f0c070 45%, transparent); }
+.pagehead.sky[data-sky='day'] { --sky: linear-gradient(180deg, #2f6fcf, #5fb0e8 40%, transparent); }
+.pagehead.sky[data-sky='dusk'] { --sky: linear-gradient(180deg, #8a3fa0, #e2734e 45%, transparent); }
+.pagehead.sky[data-sky='night'] { --sky: radial-gradient(1px 1px at 20% 30%, #fff, transparent), radial-gradient(1px 1px at 70% 20%, #fff, transparent), radial-gradient(1.5px 1.5px at 45% 55%, #fff, transparent), radial-gradient(1px 1px at 85% 45%, #fff, transparent), linear-gradient(180deg, #1b1f4a, #2a2463 45%, transparent); }
+:root[data-theme='light'] .pagehead.sky::before { opacity: 0.5; }
+
+/* rings inside rings */
+.crings { position: relative; flex: none; }
+.crings svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.devo-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.devo .stat { font-size: clamp(2.2rem, 4vw, 3.4rem); }
+.devo .crings { margin-right: 4px; }
+.ringkey { font-size: 0.8rem; }
+
+/* coming up: mini month + list */
+.cu-head { display: flex; justify-content: space-between; align-items: baseline; }
+.cu-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 18px; align-items: start; }
+@media (max-width: 560px) { .cu-body { grid-template-columns: 1fr; } }
+.minical { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+.mc-h { font: 500 0.6rem var(--font-mono); color: var(--muted); padding-bottom: 4px; }
+.mc-d { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; font-size: 0.8rem; font-variant-numeric: tabular-nums; text-decoration: none; color: var(--text); }
+.mc-d:hover { background: var(--fill-strong); }
+.mc-d.is-past { color: var(--muted); opacity: 0.55; }
+.mc-d.is-today { color: var(--text); font-weight: 700; box-shadow: inset 0 0 0 2px var(--warm), 0 0 16px -2px var(--warm); background: color-mix(in srgb, var(--warm) 14%, transparent); }
+.mc-dots { position: absolute; bottom: 2px; display: flex; gap: 2px; }
+.mc-dots i { width: 4px; height: 4px; border-radius: 50%; }
+.cu-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.cu-list a { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 14px; text-decoration: none; color: var(--text);
+  background: color-mix(in srgb, var(--text) 4%, transparent); box-shadow: inset 3px 0 0 var(--c); }
+.cu-list a:hover { background: color-mix(in srgb, var(--c) 12%, transparent); }
+.cu-list a .icon { color: var(--muted); transition: transform 0.2s; } .cu-list a:hover .icon { transform: translateX(3px); color: var(--text); }
+.cu-list b { display: block; font-weight: 600; font-size: 0.92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cu-list .grow { min-width: 0; } .cu-list .sub { font-size: 0.75rem; }
+
+/* grouped score bars */
+.legendrow { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.8rem; color: var(--muted); }
+.sb-chart { display: grid; grid-template-columns: auto 1fr; gap: 10px; height: 220px; margin-top: 6px; }
+.sb-axis { display: flex; flex-direction: column; justify-content: space-between; font: 0.6rem var(--font-mono); color: var(--muted); padding-bottom: 22px; }
+.sb-groups { display: flex; gap: 8px; background: repeating-linear-gradient(to bottom, var(--hairline) 0 1px, transparent 1px 25%); background-size: 100% calc(100% - 22px); background-repeat: no-repeat; }
+.sb-group { flex: 1; max-width: 180px; margin-inline: auto; display: grid; grid-template-rows: 1fr 22px; justify-items: center; min-width: 0; }
+.sb-group .mono { font-size: 0.6rem; align-self: end; }
+.sb-bars { display: flex; align-items: flex-end; gap: 4px; height: 100%; width: 100%; justify-content: center; }
+.sb-bar { width: min(20px, 24%); height: 100%; display: flex; align-items: flex-end; border-radius: 7px; background: color-mix(in srgb, var(--text) 4%, transparent); }
+.sb-bar i { display: block; width: 100%; border-radius: 7px; background: linear-gradient(180deg, var(--c), color-mix(in srgb, var(--c) 45%, transparent)); box-shadow: 0 0 12px -3px var(--c); }
+@media (prefers-reduced-motion: no-preference) { .sb-bar i { animation: grow 0.7s cubic-bezier(0.2, 0.9, 0.3, 1) both; transform-origin: bottom; } }
+@keyframes grow { from { transform: scaleY(0); } }
+
+/* starfield behind the map */
+.graph { isolation: isolate; }
+.starfield { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.graphsvg { position: relative; z-index: 1; }
+.graphtools { z-index: 2; } .mappanel { z-index: 3; }
+
+/* pixel loader (replaces the shimmer): a 3x3 grid of squares that light up in turn */
+main:empty { animation: none !important; background: none !important; min-height: 60vh; display: grid; place-content: center; justify-items: center; gap: 22px; }
+main:empty::before {
+  content: ''; width: 10px; height: 10px; margin: 0 48px 48px 0; border-radius: 2px; background: transparent;
+  box-shadow: 0 0 0 0 transparent;
+  animation: pixels 1.2s steps(1) infinite;
+}
+main:empty::after { content: 'Loading'; font: 500 0.85rem var(--font-ui); color: var(--muted); letter-spacing: 0.02em; }
+@keyframes pixels {
+  0% { box-shadow: 12px 12px var(--text), 24px 12px color-mix(in srgb, var(--text) 14%, transparent), 36px 12px color-mix(in srgb, var(--text) 14%, transparent), 12px 24px color-mix(in srgb, var(--text) 45%, transparent), 24px 24px color-mix(in srgb, var(--text) 8%, transparent), 36px 24px color-mix(in srgb, var(--text) 14%, transparent), 12px 36px color-mix(in srgb, var(--text) 14%, transparent), 24px 36px color-mix(in srgb, var(--text) 14%, transparent), 36px 36px color-mix(in srgb, var(--text) 14%, transparent); }
+  12.5% { box-shadow: 12px 12px color-mix(in srgb, var(--text) 45%, transparent), 24px 12px var(--text), 36px 12px color-mix(in srgb, var(--text) 14%, transparent), 12px 24px color-mix(in srgb, var(--text) 14%, transparent), 24px 24px color-mix(in srgb, var(--text) 8%, transparent), 36px 24px color-mix(in srgb, var(--text) 14%, transparent), 12px 36px color-mix(in srgb, var(--text) 14%, transparent), 24px 36px color-mix(in srgb, var(--text) 14%, transparent), 36px 36px color-mix(in srgb, var(--text) 14%, transparent); }
+  25% { box-shadow: 12px 12px color-mix(in srgb, var(--text) 14%, transparent), 24px 12px color-mix(in srgb, var(--text) 45%, transparent), 36px 12px var(--text), 12px 24px color-mix(in srgb, var(--text) 14%, transparent), 24px 24px color-mix(in srgb, var(--text) 8%, transparent), 36px 24px color-mix(in srgb, var(--text) 14%, transparent), 12px 36px color-mix(in srgb, var(--text) 14%, transparent), 24px 36px color-mix(in srgb, var(--text) 14%, transparent), 36px 36px color-mix(in srgb, var(--text) 14%, transparent); }
+  37.5% { box-shadow: 12px 12px color-mix(in srgb, var(--text) 14%, transparent), 24px 12px color-mix(in srgb, var(--text) 14%, transparent), 36px 12px color-mix(in srgb, var(--text) 45%, transparent), 12px 24px color-mix(in srgb, var(--text) 14%, transparent), 24px 24px color-mix(in srgb, var(--text) 8%, transparent), 36px 24px var(--text), 12px 36px color-mix(in srgb, var(--text) 14%, transparent), 24px 36px color-mix(in srgb, var(--text) 14%, transparent), 36px 36px color-mix(in srgb, var(--text) 14%, transparent); }
+  50% { box-shadow: 12px 12px color-mix(in srgb, var(--text) 14%, transparent), 24px 12px color-mix(in srgb, var(--text) 14%, transparent), 36px 12px color-mix(in srgb, var(--text) 14%, transparent), 12px 24px color-mix(in srgb, var(--text) 14%, transparent), 24px 24px color-mix(in srgb, var(--text) 8%, transparent), 36px 24px color-mix(in srgb, var(--text) 45%, transparent), 12px 36px color-mix(in srgb, var(--text) 14%, transparent), 24px 36px color-mix(in srgb, var(--text) 14%, transparent), 36px 36px var(--text); }
+  62.5% { box-shadow: 12px 12px color-mix(in srgb, var(--text) 14%, transparent), 24px 12px color-mix(in srgb, var(--text) 14%, transparent), 36px 12px color-mix(in srgb, var(--text) 14%, transparent), 12px 24px color-mix(in srgb, var(--text) 14%, transparent), 24px 24px color-mix(in srgb, var(--text) 8%, transparent), 36px 24px color-mix(in srgb, var(--text) 14%, transparent), 12px 36px color-mix(in srgb, var(--text) 14%, transparent), 24px 36px var(--text), 36px 36px color-mix(in srgb, var(--text) 45%, transparent); }
+  75% { box-shadow: 12px 12px color-mix(in srgb, var(--text) 14%, transparent), 24px 12px color-mix(in srgb, var(--text) 14%, transparent), 36px 12px color-mix(in srgb, var(--text) 14%, transparent), 12px 24px color-mix(in srgb, var(--text) 14%, transparent), 24px 24px color-mix(in srgb, var(--text) 8%, transparent), 36px 24px color-mix(in srgb, var(--text) 14%, transparent), 12px 36px var(--text), 24px 36px color-mix(in srgb, var(--text) 45%, transparent), 36px 36px color-mix(in srgb, var(--text) 14%, transparent); }
+  87.5% { box-shadow: 12px 12px color-mix(in srgb, var(--text) 14%, transparent), 24px 12px color-mix(in srgb, var(--text) 14%, transparent), 36px 12px color-mix(in srgb, var(--text) 14%, transparent), 12px 24px var(--text), 24px 24px color-mix(in srgb, var(--text) 8%, transparent), 36px 24px color-mix(in srgb, var(--text) 14%, transparent), 12px 36px color-mix(in srgb, var(--text) 45%, transparent), 24px 36px color-mix(in srgb, var(--text) 14%, transparent), 36px 36px color-mix(in srgb, var(--text) 14%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { main:empty::before { animation: none; box-shadow: 12px 12px color-mix(in srgb, var(--text) 30%, transparent), 24px 12px color-mix(in srgb, var(--text) 30%, transparent), 36px 12px color-mix(in srgb, var(--text) 30%, transparent), 12px 24px color-mix(in srgb, var(--text) 30%, transparent), 24px 24px color-mix(in srgb, var(--text) 30%, transparent), 36px 24px color-mix(in srgb, var(--text) 30%, transparent), 12px 36px color-mix(in srgb, var(--text) 30%, transparent), 24px 36px color-mix(in srgb, var(--text) 30%, transparent), 36px 36px color-mix(in srgb, var(--text) 30%, transparent); } }
+.minical { max-width: 300px; width: 100%; justify-self: center; }
+
+/* ---------- material cards (inspired by Lightspark): vivid textured color with a frosted pane on top ---------- */
+.material { position: relative; overflow: hidden; isolation: isolate; padding: 14px; border: 0 !important; min-height: 230px; justify-content: flex-end;
+  background: var(--mat) !important; background-size: 160% 160% !important; box-shadow: 0 24px 60px -30px var(--mat-glow), inset 0 1px 0 rgba(255, 255, 255, 0.18); }
+.material::before { /* grain, so the color reads as a material rather than a flat gradient */
+  content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0.35; mix-blend-mode: overlay;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.material::after { /* soft streaks of light across the material */
+  content: ''; position: absolute; inset: -20%; z-index: 0; pointer-events: none; opacity: 0.5;
+  background: repeating-linear-gradient(115deg, transparent 0 18px, rgba(255, 255, 255, 0.07) 18px 22px, transparent 22px 46px);
+  filter: blur(6px); }
+.matpane { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; border-radius: 20px;
+  background: rgba(16, 18, 26, 0.42); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 10px 30px -12px rgba(0, 0, 0, 0.5); color: #f6f4ef; }
+.matpane h2, .matpane .mono, .matpane .sub, .matpane small { color: rgba(246, 244, 239, 0.78) !important; }
+.matpane .btn { background: #f6f4ef; color: #111; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .matpane { background: rgba(16, 18, 26, 0.82); } }
+@media (prefers-reduced-transparency: reduce) { .matpane { background: rgba(16, 18, 26, 0.86); backdrop-filter: none; } }
+.mat-sleep { --mat-glow: #5b3fd6; --mat: radial-gradient(60% 80% at 20% 20%, #8f7bff, transparent 60%), radial-gradient(70% 70% at 85% 30%, #3b1f8f, transparent 65%), radial-gradient(80% 60% at 50% 100%, #1a1550, transparent 70%), conic-gradient(from 200deg at 60% 40%, #2c1d78, #6a4fe0, #1f1458, #4a33b8, #2c1d78); }
+.mat-gym { --mat-glow: #d13c4a; --mat: radial-gradient(70% 60% at 25% 25%, #ff6b6b, transparent 60%), radial-gradient(60% 80% at 80% 70%, #8a1222, transparent 65%), conic-gradient(from 120deg at 40% 60%, #b81f33, #ff4f5e, #7d0f1f, #e0384a, #b81f33); }
+.mat-food { --mat-glow: #2f8a4a; --mat: radial-gradient(60% 70% at 30% 20%, #8fd17a, transparent 60%), radial-gradient(70% 70% at 80% 80%, #0f3d22, transparent 65%), conic-gradient(from 30deg at 55% 50%, #1f6b3a, #4fae5c, #14512b, #3c8f4a, #1f6b3a); }
+.mat-money { --mat-glow: #1fb5b0; --mat: radial-gradient(70% 60% at 20% 30%, #b8fff0, transparent 55%), radial-gradient(60% 80% at 85% 25%, #3ad1c8, transparent 60%), radial-gradient(80% 60% at 50% 100%, #0d6f86, transparent 70%), conic-gradient(from 300deg at 50% 50%, #1aa3b0, #7fe9de, #0f7f99, #4cc9d6, #1aa3b0); }
+@media (prefers-reduced-motion: no-preference) {
+  .material { transition: background-position 1.2s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.25s, box-shadow 0.25s; background-position: 0% 0% !important; }
+  .material:hover { background-position: 100% 60% !important; }
+}
+:root[data-theme='light'] .matpane { background: rgba(255, 255, 255, 0.5); color: #14171c; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 30px -12px rgba(0, 0, 0, 0.25); }
+:root[data-theme='light'] .matpane h2, :root[data-theme='light'] .matpane .mono, :root[data-theme='light'] .matpane .sub, :root[data-theme='light'] .matpane small { color: rgba(20, 23, 28, 0.75) !important; }
+:root[data-theme='light'] .matpane .btn { background: #14171c; color: #fff; }
+.material { padding: 48px 14px 14px; } @media (max-width: 640px) { .material { padding-top: 34px; min-height: 0; } }
